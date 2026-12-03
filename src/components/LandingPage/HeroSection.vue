@@ -49,6 +49,16 @@
         Free forever on Phase 1 &middot; No credit card required &middot; Set up in 2 minutes
       </p>
 
+      <!-- Plain "what is this" answer for people and AI engines (GEO).
+           Keep in sync with the static copy in index.html and public/llms.txt. -->
+      <p class="hero__about">
+        LaunchPilot is a guided launch checklist for indie developers who have
+        built an app and now need users and paying customers. It splits the
+        launch into 33 tasks across 4 phases (pre-launch, launch, growth and
+        scaling), with templates and AI help to draft the marketing copy.
+        Phase 1 is free.
+      </p>
+
       <!-- Email capture -->
       <div class="hero__capture">
         <p class="hero__capture-label">Or get early access updates:</p>
@@ -210,6 +220,15 @@ function scrollToPricing() {
   font-size: 0.8rem;
   letter-spacing: 0.3px;
   margin-bottom: 3rem;
+}
+
+/* Plain "what is this" paragraph */
+.hero__about {
+  max-width: 620px;
+  margin: 0 auto 2.5rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--cyberpunk-text-tertiary);
 }
 
 /* Email capture */

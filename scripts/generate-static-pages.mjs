@@ -20,12 +20,12 @@ const SITE_URL = 'https://launchpilot.dizid.com'
 
 const PAGES = [
   {
-    path: '/pricing',
+    path: '/pricing/',
     title: 'Pricing | LaunchPilot',
     description: "Start free. Upgrade when you're ready to go all-in on your launch. 30-day money-back guarantee on all paid plans."
   },
   {
-    path: '/score',
+    path: '/score/',
     title: 'Launch Readiness Score | LaunchPilot',
     description: "Answer 8 quick questions about your app's marketing readiness and get a personalized gap report. Takes 60 seconds."
   }

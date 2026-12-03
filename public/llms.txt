@@ -1,0 +1,15 @@
+# LaunchPilot
+
+> LaunchPilot is a guided launch checklist for indie developers who have built an app and now need users and paying customers. It splits the launch into 33 tasks across 4 phases (pre-launch, launch, growth and scaling), with templates and AI help to draft the marketing copy. Phase 1 is free.
+
+Canonical site: https://launchpilot.dizid.com/
+
+## Main pages
+
+- [Home](https://launchpilot.dizid.com/): what LaunchPilot is, the 4 phases, FAQ
+- [Pricing](https://launchpilot.dizid.com/pricing/): Free, Launcher and Pro plans
+- [Launch readiness score](https://launchpilot.dizid.com/score/): 8 quick questions, free gap report on your app's marketing readiness
+
+## Who makes it
+
+- [Dizid Web Development](https://dizid.com/): independent web developer behind LaunchPilot
