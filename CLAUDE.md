@@ -80,7 +80,7 @@ Full implementation plan saved in Claude memory (MONEY.md).
 - GitHub repo: https://github.com/dizid/shipkit (repo name != brand name)
 - Supabase project: `aajllpghqmeulnvlruaj`
 - GA4 Measurement ID: `G-5BC4HZ0HNB`
-- Domain: launchpilot.marketing
+- Domain: https://launchpilot.dizid.com (canonical since T-0689). Old paid domain launchpilot.marketing no longer resolved on 2026-12-03; netlify.toml 301s it (and launchpilot2.netlify.app) to the dizid host. Netlify's primary domain setting still says launchpilot.marketing (Marc's to change).
 - Netlify site: `launchpilot2` (ID: `e154184f-55fc-4fbf-9a5f-a8431bfc4aa8`)
 - Stripe account: `acct_1STUbg8gBja0qkMx` ("Dizid", shared with GigPilot + ResetStrategy). Local `.env` has a TEST key only.
 
