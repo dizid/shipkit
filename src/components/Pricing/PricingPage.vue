@@ -41,7 +41,7 @@ import { onMounted } from 'vue'
 useSeo({
   title: 'Pricing',
   description: "Start free. Upgrade when you're ready to go all-in on your launch. 30-day money-back guarantee on all paid plans.",
-  path: '/pricing'
+  path: '/pricing/'
 })
 
 const { trackPricingView } = useAnalytics()
