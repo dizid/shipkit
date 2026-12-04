@@ -19,6 +19,13 @@ try {
   console.warn('[stripe-checkout] Failed to initialize Supabase:', err.message)
 }
 
+// verifyAuth errors that mean "not signed in" (401), not a server fault (500)
+const AUTH_ERRORS = new Set([
+  'Authentication failed',
+  'Missing authorization header',
+  'Invalid authorization header format'
+])
+
 // Map price IDs to checkout modes
 const PRICE_CONFIG = {
   [process.env.VITE_STRIPE_LAUNCHER_PRICE_ID]: { mode: 'payment', tier: 'launcher' },
@@ -154,7 +161,7 @@ exports.handler = async (event) => {
   } catch (error) {
     console.error('[stripe-checkout] Error:', error.message)
 
-    if (error.message === 'Authentication failed' || error.message === 'Missing authorization header') {
+    if (AUTH_ERRORS.has(error.message)) {
       return {
         statusCode: 401,
         headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': getCorsOrigin(event) },
