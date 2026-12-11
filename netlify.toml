@@ -12,6 +12,47 @@
   functionsPort = 9999
   autoLaunch = false
 
+# Old hosts -> canonical host (https://launchpilot.dizid.com).
+# Host-based 301s must stay ABOVE the SPA fallback (first match wins).
+# Never add a rule for launchpilot.dizid.com itself (redirect loop).
+# Deploy previews (deploy-preview-N--launchpilot2.netlify.app) and branch
+# URLs (main--launchpilot2.netlify.app) are other hosts and are not affected.
+[[redirects]]
+  from = "https://launchpilot.marketing/*"
+  to = "https://launchpilot.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://launchpilot.marketing/*"
+  to = "https://launchpilot.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.launchpilot.marketing/*"
+  to = "https://launchpilot.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.launchpilot.marketing/*"
+  to = "https://launchpilot.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://launchpilot2.netlify.app/*"
+  to = "https://launchpilot.dizid.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://launchpilot2.netlify.app/*"
+  to = "https://launchpilot.dizid.com/:splat"
+  status = 301
+  force = true
+
 # SPA fallback
 [[redirects]]
   from = "/*"
