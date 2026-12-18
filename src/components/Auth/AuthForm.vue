@@ -67,7 +67,7 @@
             id="password"
             v-model="password"
             type="password"
-            :placeholder="isSignUp ? 'At least 6 characters' : '••••••••'"
+            :placeholder="isSignUp ? 'At least 8 characters' : '••••••••'"
             required
             :disabled="isLoading"
           />
@@ -179,7 +179,7 @@
 import { ref, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
-import { resetPassword } from '@/utils/supabase'
+import { resetPassword, MIN_PASSWORD_LENGTH } from '@/utils/supabase'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -225,8 +225,8 @@ const handleSubmit = async () => {
     return
   }
 
-  if (password.value.length < 6) {
-    error.value = 'Password must be at least 6 characters'
+  if (password.value.length < MIN_PASSWORD_LENGTH) {
+    error.value = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
     return
   }
 

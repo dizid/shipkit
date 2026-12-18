@@ -2,7 +2,7 @@
 // Handles Stripe webhook events for LaunchPilot payments and subscriptions
 
 const Stripe = require('stripe')
-const { createClient } = require('@supabase/supabase-js')
+const db = require('./utils/db.cjs')
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
@@ -15,65 +15,14 @@ class UnrecoverableWebhookError extends Error {
   }
 }
 
-let supabase = null
-try {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VITE_SUPABASE_URL) {
-    supabase = createClient(
-      process.env.VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
-  }
-} catch (err) {
-  console.warn('[stripe-webhook] Failed to initialize Supabase:', err.message)
-}
-
 /**
- * Upsert subscription record in Supabase
+ * Upsert subscription record (one row per user for LaunchPilot).
+ * Throws when the database is missing or fails, so the handler answers 500
+ * and Stripe retries instead of losing a purchase.
  */
 async function upsertSubscription(userId, data) {
-  if (!supabase) {
-    console.error('[stripe-webhook] Supabase not configured')
-    return
-  }
-
-  // Check if subscription exists for this user + app
-  const { data: existing } = await supabase
-    .from('subscriptions')
-    .select('id')
-    .eq('user_id', userId)
-    .eq('app', 'launchpilot')
-    .single()
-
-  const record = {
-    user_id: userId,
-    app: 'launchpilot',
-    ...data,
-    updated_at: new Date().toISOString()
-  }
-
-  if (existing) {
-    const { error } = await supabase
-      .from('subscriptions')
-      .update(record)
-      .eq('id', existing.id)
-
-    if (error) {
-      console.error('[stripe-webhook] Failed to update subscription:', error.message)
-      throw error
-    }
-    console.log('[stripe-webhook] Subscription updated for user:', userId)
-  } else {
-    record.created_at = new Date().toISOString()
-    const { error } = await supabase
-      .from('subscriptions')
-      .insert([record])
-
-    if (error) {
-      console.error('[stripe-webhook] Failed to insert subscription:', error.message)
-      throw error
-    }
-    console.log('[stripe-webhook] Subscription created for user:', userId)
-  }
+  await db.upsertSubscription(userId, data)
+  console.log('[stripe-webhook] Subscription saved for user:', userId)
 }
 
 /**
@@ -118,38 +67,21 @@ async function handleCheckoutCompleted(session) {
   await upsertSubscription(userId, subscriptionData)
 
   // Record in payments table — idempotent on provider_payment_id so Stripe
-  // webhook retries don't create duplicate rows.
-  if (supabase) {
-    const providerPaymentId = session.payment_intent || session.subscription
-    if (!providerPaymentId) {
-      console.warn('[stripe-webhook] No payment_intent or subscription id on session — skipping payments row')
-    } else {
-      const { data: existing, error: lookupError } = await supabase
-        .from('payments')
-        .select('id')
-        .eq('provider_payment_id', providerPaymentId)
-        .maybeSingle()
-
-      if (lookupError) {
-        // Transient — let it bubble so Stripe retries.
-        throw lookupError
-      }
-
-      if (existing) {
-        console.log('[stripe-webhook] Duplicate payment skipped:', providerPaymentId)
-      } else {
-        const { error: insertError } = await supabase.from('payments').insert([{
-          user_id: userId,
-          amount: session.amount_total / 100,
-          status: 'completed',
-          provider: 'stripe',
-          provider_payment_id: providerPaymentId,
-          payment_type: isSubscription ? 'subscription' : 'one_time',
-          metadata: { tier, session_id: session.id, app: 'launchpilot' }
-        }])
-        if (insertError) throw insertError
-      }
-    }
+  // webhook retries don't create duplicate rows. Errors bubble so Stripe retries.
+  const providerPaymentId = session.payment_intent || session.subscription
+  if (!providerPaymentId) {
+    console.warn('[stripe-webhook] No payment_intent or subscription id on session — skipping payments row')
+  } else if (await db.paymentExists(providerPaymentId)) {
+    console.log('[stripe-webhook] Duplicate payment skipped:', providerPaymentId)
+  } else {
+    await db.insertPayment({
+      userId,
+      amount: session.amount_total / 100,
+      status: 'completed',
+      providerPaymentId,
+      paymentType: isSubscription ? 'subscription' : 'one_time',
+      metadata: { tier, session_id: session.id, app: 'launchpilot' }
+    })
   }
 
   console.log('[stripe-webhook] Checkout completed:', { userId, tier, mode: session.mode })
@@ -194,18 +126,8 @@ async function handleSubscriptionDeleted(subscription) {
 
   // Check if user has a prior Launcher (one-time) purchase
   let downgradeToTier = 'free'
-  if (supabase) {
-    const { data: payments } = await supabase
-      .from('payments')
-      .select('id')
-      .eq('user_id', userId)
-      .eq('payment_type', 'one_time')
-      .eq('status', 'completed')
-      .limit(1)
-
-    if (payments && payments.length > 0) {
-      downgradeToTier = 'launcher'
-    }
+  if (await db.hasCompletedOneTimePayment(userId)) {
+    downgradeToTier = 'launcher'
   }
 
   await upsertSubscription(userId, {

@@ -47,7 +47,7 @@
             id="password"
             v-model="password"
             type="password"
-            placeholder="At least 6 characters"
+            placeholder="At least 8 characters"
             required
             :disabled="isLoading"
           />
@@ -102,10 +102,11 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
-import { supabase } from '@/utils/supabase.js'
+import { useRouter, useRoute } from 'vue-router'
+import { supabase, MIN_PASSWORD_LENGTH } from '@/utils/supabase.js'
 
 const router = useRouter()
+const route = useRoute()
 const password = ref('')
 const confirmPassword = ref('')
 const error = ref('')
@@ -114,12 +115,14 @@ const isLoading = ref(false)
 const resetSuccess = ref(false)
 
 let redirectTimeout = null
+// One-time reset token from the e-mail link (?token=...); Better Auth adds ?error=INVALID_TOKEN on a bad link
+const resetToken = typeof route.query.token === 'string' ? route.query.token : ''
 
 const handleReset = async () => {
   error.value = ''
 
-  if (password.value.length < 6) {
-    error.value = 'Password must be at least 6 characters'
+  if (password.value.length < MIN_PASSWORD_LENGTH) {
+    error.value = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`
     return
   }
 
@@ -131,11 +134,13 @@ const handleReset = async () => {
   isLoading.value = true
 
   try {
-    const { error: resetError } = await supabase.auth.updateUser({
-      password: password.value
-    })
+    // Neon Auth (Better Auth): the e-mail link lands here with ?token=...;
+    // updateUser({ password }) is not supported, resetPassword is.
+    const { error: resetError } = await supabase.auth
+      .getBetterAuthInstance()
+      .resetPassword({ newPassword: password.value, token: resetToken })
 
-    if (resetError) throw resetError
+    if (resetError) throw new Error(resetError.message || 'Reset link is invalid or has expired.')
 
     resetSuccess.value = true
     message.value = 'Password reset successfully!'
@@ -151,11 +156,9 @@ const handleReset = async () => {
   }
 }
 
-onMounted(async () => {
-  // Verify there's a valid reset session from the email link
-  const { data: { session } } = await supabase.auth.getSession()
-
-  if (!session) {
+onMounted(() => {
+  // Without a token from the e-mail link there is nothing to reset
+  if (!resetToken || route.query.error) {
     error.value = 'Invalid or expired reset link. Please request a new password reset.'
     isLoading.value = true
   }

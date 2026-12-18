@@ -1,61 +1,30 @@
 // netlify/functions/claude-proxy.cjs
 // Netlify serverless function to proxy requests to Anthropic Claude API
-// Handles authentication, quota enforcement, and usage tracking to Supabase
+// Handles authentication, quota enforcement, and usage tracking (Neon Postgres via utils/db.cjs)
 
-const { createClient } = require('@supabase/supabase-js')
+const db = require('./utils/db.cjs')
 const { verifyAuth, getCorsOrigin } = require('./utils/auth.cjs')
 const { checkAiQuota } = require('./utils/aiQuota.cjs')
 
-// Initialize Supabase client with service role for quota tracking
-// Note: These may be undefined - we check in trackAIUsage before using
-let supabase = null
-try {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VITE_SUPABASE_URL) {
-    supabase = createClient(
-      process.env.VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
-  }
-} catch (err) {
-  console.warn('[claude-proxy] Failed to initialize Supabase:', err.message)
-  supabase = null
-}
-
 /**
- * Track AI usage in Supabase (server-side with service role)
+ * Track AI usage in the database (server-side, table owner)
  */
 async function trackAIUsage(userId, taskId, model, tokensInput, tokensOutput) {
   try {
     console.log('[claude-proxy] Tracking usage for task, tokens:', tokensOutput)
 
-    if (!supabase) {
-      console.warn('[claude-proxy] Supabase not configured - skipping usage tracking')
-      console.warn('[claude-proxy] Required env vars: SUPABASE_SERVICE_ROLE_KEY, VITE_SUPABASE_URL')
+    if (!db.isConfigured()) {
+      console.warn('[claude-proxy] Database not configured (DATABASE_URL) - skipping usage tracking')
       return false
     }
 
-    const { error } = await supabase
-      .from('ai_usage')
-      .insert([{
-        user_id: userId,
-        task_id: taskId,
-        model: model,
-        tokens_input: tokensInput,
-        tokens_output: tokensOutput,
-        cost_estimate: 0, // Calculated server-side if needed
-        app: 'launchpilot'
-      }])
-
-    if (error) {
-      console.error('[claude-proxy] Failed to track usage:', error.message)
-      // Don't throw - usage tracking should not fail the generation
-      return false
-    }
+    await db.insertAiUsage({ userId, taskId, model, tokensInput, tokensOutput })
 
     console.log('[claude-proxy] Usage tracked successfully')
     return true
   } catch (err) {
-    console.error('[claude-proxy] Exception in trackAIUsage:', err.message)
+    // Don't throw - usage tracking should not fail the generation
+    console.error('[claude-proxy] Failed to track usage:', err.message)
     return false
   }
 }
@@ -170,7 +139,7 @@ exports.handler = async (event) => {
 
     // Check quota before calling Claude API: per-user monthly limit + daily
     // ceiling for all users, fails closed (utils/aiQuota.cjs, T-0651)
-    const quota = await checkAiQuota(supabase, userId)
+    const quota = await checkAiQuota(db, userId)
     if (!quota.allowed) {
       return {
         statusCode: quota.status,

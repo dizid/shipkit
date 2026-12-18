@@ -1,22 +1,10 @@
 // netlify/functions/buttondown-subscribe.cjs
-// Public endpoint to subscribe emails via Buttondown API + Supabase waitlist (dual-write)
+// Public endpoint to subscribe emails via Buttondown API + database waitlist (dual-write)
 // No auth required — landing page visitors aren't logged in
 
-const { createClient } = require('@supabase/supabase-js')
+const db = require('./utils/db.cjs')
 const { getCorsOrigin } = require('./utils/auth.cjs')
 
-// Initialize Supabase with service role for server-side insert
-let supabase = null
-try {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VITE_SUPABASE_URL) {
-    supabase = createClient(
-      process.env.VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
-  }
-} catch (err) {
-  console.warn('[buttondown] Failed to init Supabase:', err.message)
-}
 
 exports.handler = async (event) => {
   const corsOrigin = getCorsOrigin(event)
@@ -85,38 +73,26 @@ exports.handler = async (event) => {
     console.error('[buttondown] Fetch failed:', err.message)
   }
 
-  // 2. Save to Supabase waitlist (backup + analytics)
-  let supabaseOk = false
-  if (supabase) {
+  // 2. Save to the waitlist table (backup + analytics); an e-mail already on it counts as saved
+  let waitlistOk = false
+  if (db.isConfigured()) {
     try {
       const utm = utm_data || {}
-      const { error } = await supabase
-        .from('waitlist')
-        .insert({
-          email,
-          source: source || 'unknown',
-          utm_source: utm.source || null,
-          utm_medium: utm.medium || null,
-          utm_campaign: utm.campaign || null
-        })
-
-      if (error) {
-        // 23505 = unique_violation — already on waitlist, that's fine
-        if (error.code === '23505') {
-          supabaseOk = true
-        } else {
-          console.error('[buttondown] Supabase insert error:', error.message)
-        }
-      } else {
-        supabaseOk = true
-      }
+      await db.insertWaitlist({
+        email,
+        source,
+        utmSource: utm.source,
+        utmMedium: utm.medium,
+        utmCampaign: utm.campaign
+      })
+      waitlistOk = true
     } catch (err) {
-      console.error('[buttondown] Supabase exception:', err.message)
+      console.error('[buttondown] Waitlist insert error:', err.message)
     }
   }
 
   // At least one write must succeed
-  if (!buttondownOk && !supabaseOk) {
+  if (!buttondownOk && !waitlistOk) {
     return {
       statusCode: 500,
       headers,
@@ -127,6 +103,6 @@ exports.handler = async (event) => {
   return {
     statusCode: 200,
     headers,
-    body: JSON.stringify({ success: true, buttondown: buttondownOk, supabase: supabaseOk })
+    body: JSON.stringify({ success: true, buttondown: buttondownOk, waitlist: waitlistOk })
   }
 }

@@ -30,7 +30,7 @@ export default defineConfig(({ mode }) => {
       output: {
         manualChunks: {
           'vue-vendor': ['vue', 'vue-router', 'pinia'],
-          'supabase': ['@supabase/supabase-js']
+          'neon': ['@neon/neon-js/supabase']
         }
       }
     },

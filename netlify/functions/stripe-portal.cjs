@@ -2,22 +2,11 @@
 // Creates a Stripe Customer Portal session for managing subscriptions
 
 const Stripe = require('stripe')
-const { createClient } = require('@supabase/supabase-js')
+const db = require('./utils/db.cjs')
 const { verifyAuth, getCorsOrigin } = require('./utils/auth.cjs')
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
-let supabase = null
-try {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VITE_SUPABASE_URL) {
-    supabase = createClient(
-      process.env.VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
-  }
-} catch (err) {
-  console.warn('[stripe-portal] Failed to initialize Supabase:', err.message)
-}
 
 exports.handler = async (event) => {
   // CORS preflight
@@ -46,7 +35,7 @@ exports.handler = async (event) => {
     const { userId } = await verifyAuth(event)
 
     // Look up Stripe customer ID from subscriptions
-    if (!supabase) {
+    if (!db.isConfigured()) {
       return {
         statusCode: 500,
         headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': getCorsOrigin(event) },
@@ -54,12 +43,7 @@ exports.handler = async (event) => {
       }
     }
 
-    const { data: subData } = await supabase
-      .from('subscriptions')
-      .select('stripe_customer_id')
-      .eq('user_id', userId)
-      .eq('app', 'launchpilot')
-      .single()
+    const subData = await db.getSubscription(userId)
 
     if (!subData?.stripe_customer_id) {
       return {
