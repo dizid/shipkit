@@ -32,10 +32,18 @@ async function checkAiQuota(db, userId, now = new Date()) {
 
   let userMonthCount
   let allTodayCount
+  let subscription
   try {
-    [userMonthCount, allTodayCount] = await Promise.all([
+    [userMonthCount, allTodayCount, subscription] = await Promise.all([
       db.countAiUsage({ userId, since: startOfMonth }),
       db.countAiUsage({ since: startOfDay }),
+      // A failed subscription lookup counts as the free tier (the lowest limit).
+      Promise.resolve()
+        .then(() => db.getSubscription(userId))
+        .catch((err) => {
+          console.error('[aiQuota] Subscription lookup failed, using free tier:', err.message)
+          return null
+        }),
     ])
   } catch (err) {
     console.error('[aiQuota] Usage count failed: refusing AI call (fail closed)', err.message)
@@ -52,13 +60,7 @@ async function checkAiQuota(db, userId, now = new Date()) {
     return { allowed: false, status: 429, body: { error: 'AI generation is busy for today. Please try again tomorrow.' } }
   }
 
-  // A failed subscription lookup counts as the free tier (the lowest limit).
-  let tier = 'free'
-  try {
-    tier = (await db.getSubscription(userId))?.tier || 'free'
-  } catch (err) {
-    console.error('[aiQuota] Subscription lookup failed, using free tier:', err.message)
-  }
+  const tier = subscription?.tier || 'free'
   const limit = TIER_LIMITS[tier] || TIER_LIMITS.free
   if (userMonthCount >= limit) {
     return {

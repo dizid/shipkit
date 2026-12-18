@@ -226,6 +226,18 @@ describe('stripe-checkout', () => {
     })
   })
 
+  it('a failed customer lookup still opens checkout (new customer), as before the Neon move', async () => {
+    const original = fakeDb.getSubscription
+    fakeDb.getSubscription = async () => { throw new Error('db down') }
+    try {
+      const res = await checkout(checkoutEvent({ body: { priceId: LAUNCHER_PRICE } }))
+      expect(res.statusCode).toBe(200)
+      expect(stripeCalls.customers).toHaveLength(1)
+    } finally {
+      fakeDb.getSubscription = original
+    }
+  })
+
   it('reuses the Stripe customer of a returning buyer', async () => {
     db.subscriptions.push({ user_id: USER.id, app: 'launchpilot', stripe_customer_id: 'cus_existing' })
     await checkout(checkoutEvent({ body: { priceId: PRO_PRICE } }))

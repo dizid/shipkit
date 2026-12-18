@@ -82,7 +82,7 @@ Full implementation plan saved in Claude memory (MONEY.md).
   - Neon Auth base URL: https://ep-old-violet-bdzxyuuy.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth (email+password, no e-mail verification, trusted origin https://launchpilot.dizid.com)
   - Data API: https://ep-old-violet-bdzxyuuy.apirest.c-8.us-east-2.aws.neon.tech/neondb/rest/v1
   - The browser uses same-origin proxies `/api/auth/*` and `/api/data/*` (netlify.toml) so the login cookie is first-party (Safari). Passwords: min 8 chars.
-  - Netlify env needed by functions: `DATABASE_URL` (pooled owner string, secret), `NEON_AUTH_URL` (the auth base URL above). Old `VITE_SUPABASE_*` / `SUPABASE_SERVICE_ROLE_KEY` are unused.
+  - Netlify env needed by functions: `DATABASE_URL` (pooled owner string; sensitive, but set it NOT marked secret: Netlify hides secret vars from functions), `NEON_AUTH_URL` (the auth base URL above). Old `VITE_SUPABASE_*` / `SUPABASE_SERVICE_ROLE_KEY` are unused.
 - Old Supabase project `aajllpghqmeulnvlruaj`: deleted (gone since ~Nov 9 2026).
 - GA4 Measurement ID: `G-5BC4HZ0HNB`
 - Domain: https://launchpilot.dizid.com (canonical since T-0689). Old paid domain launchpilot.marketing no longer resolved on 2026-12-03; netlify.toml 301s it (and launchpilot2.netlify.app) to the dizid host. Netlify's primary domain setting still says launchpilot.marketing (Marc's to change).

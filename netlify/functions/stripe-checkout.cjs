@@ -70,9 +70,13 @@ exports.handler = async (event) => {
     let stripeCustomerId = null
 
     if (db.isConfigured()) {
-      const subData = await db.getSubscription(userId)
-
-      stripeCustomerId = subData?.stripe_customer_id
+      // A failed lookup must not block a purchase: fall back to a new customer
+      try {
+        const subData = await db.getSubscription(userId)
+        stripeCustomerId = subData?.stripe_customer_id
+      } catch (err) {
+        console.warn('[stripe-checkout] Customer lookup failed, creating a new customer:', err.message)
+      }
     }
 
     if (!stripeCustomerId) {
