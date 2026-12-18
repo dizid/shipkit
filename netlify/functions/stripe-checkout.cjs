@@ -2,22 +2,11 @@
 // Creates a Stripe Checkout Session for Launcher ($29 one-time) or Pro ($9/mo subscription)
 
 const Stripe = require('stripe')
-const { createClient } = require('@supabase/supabase-js')
+const db = require('./utils/db.cjs')
 const { verifyAuth, getCorsOrigin } = require('./utils/auth.cjs')
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
-let supabase = null
-try {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VITE_SUPABASE_URL) {
-    supabase = createClient(
-      process.env.VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
-  }
-} catch (err) {
-  console.warn('[stripe-checkout] Failed to initialize Supabase:', err.message)
-}
 
 // verifyAuth errors that mean "not signed in" (401), not a server fault (500)
 const AUTH_ERRORS = new Set([
@@ -80,15 +69,14 @@ exports.handler = async (event) => {
     // Find or create Stripe customer
     let stripeCustomerId = null
 
-    if (supabase) {
-      const { data: subData } = await supabase
-        .from('subscriptions')
-        .select('stripe_customer_id')
-        .eq('user_id', userId)
-        .eq('app', 'launchpilot')
-        .single()
-
-      stripeCustomerId = subData?.stripe_customer_id
+    if (db.isConfigured()) {
+      // A failed lookup must not block a purchase: fall back to a new customer
+      try {
+        const subData = await db.getSubscription(userId)
+        stripeCustomerId = subData?.stripe_customer_id
+      } catch (err) {
+        console.warn('[stripe-checkout] Customer lookup failed, creating a new customer:', err.message)
+      }
     }
 
     if (!stripeCustomerId) {

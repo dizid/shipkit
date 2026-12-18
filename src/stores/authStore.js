@@ -85,6 +85,14 @@ export const useAuthStore = defineStore('auth', () => {
       isLoading.value = true
       error.value = null
       const result = await signUp(email, password)
+
+      // Signed in right away (no e-mail confirmation): load the session now,
+      // like handleSignIn. Neon Auth does not fire onAuthStateChange for sign-up (T-0951).
+      if (!result.requiresConfirmation) {
+        const currentSession = await getCurrentUser()
+        session.value = currentSession
+        user.value = currentSession?.user || null
+      }
       return {
         success: true,
         requiresConfirmation: result.requiresConfirmation,

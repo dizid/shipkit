@@ -5,7 +5,7 @@ The guided launch checklist for indie developers. Helps devs go from "I built a 
 ## Tech Stack
 - Vue 3 + Vite + Tailwind CSS v4
 - Pinia stores
-- Supabase (auth + DB — shared with LaunchPilot, same instance)
+- Neon (since 2026-12-18, T-0951): Neon Auth (managed Better Auth, Supabase-compatible client `@neon/neon-js/supabase`) + Neon Data API from the browser (RLS), Neon Postgres via `@neondatabase/serverless` in functions (`netlify/functions/utils/db.cjs`). The old Supabase project is gone.
 - Netlify Functions (serverless)
 - Claude AI API via claude-proxy.cjs (model: claude-haiku-4-5)
 - Stripe (subscriptions + one-time payments)
@@ -73,12 +73,17 @@ All 33 tasks defined in `src/tasks/`:
 
 ## Monetization Status
 Stripe integration NOT yet implemented. Tier gating defined in task schema only.
-AI quota enforcement exists in claude-proxy (free: 40/mo, launcher: 400/mo, pro: 400/mo). Since T-0651 (2026-11-27) it lives in `netlify/functions/utils/aiQuota.cjs`: also a ceiling of 100 calls a UTC day for all users together (~$4.50 worst case), and it fails closed (count error or no Supabase client = 503, no AI call). Test: `npx vitest run netlify/functions/utils/aiQuota.test.js`.
+AI quota enforcement exists in claude-proxy (free: 40/mo, launcher: 400/mo, pro: 400/mo). Since T-0651 (2026-11-27) it lives in `netlify/functions/utils/aiQuota.cjs`: also a ceiling of 100 calls a UTC day for all users together (~$4.50 worst case), and it fails closed (count error or no DATABASE_URL = 503, no AI call). Test: `npx vitest run netlify/functions/utils/aiQuota.test.js`.
 Full implementation plan saved in Claude memory (MONEY.md).
 
 ## Deployment
 - GitHub repo: https://github.com/dizid/shipkit (repo name != brand name)
-- Supabase project: `aajllpghqmeulnvlruaj`
+- Neon project: `launchpilot` (`plain-surf-89827388`, org-raspy-sound-58493566, free plan, aws-us-east-2), default branch `br-autumn-bar-bd6u1f4r`, database `neondb`. Schema + RLS: `sql/001-neon-schema.sql` (applied 2026-12-18).
+  - Neon Auth base URL: https://ep-old-violet-bdzxyuuy.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth (email+password, no e-mail verification, trusted origin https://launchpilot.dizid.com)
+  - Data API: https://ep-old-violet-bdzxyuuy.apirest.c-8.us-east-2.aws.neon.tech/neondb/rest/v1
+  - The browser uses same-origin proxies `/api/auth/*` and `/api/data/*` (netlify.toml) so the login cookie is first-party (Safari). Passwords: min 8 chars.
+  - Netlify env needed by functions: `DATABASE_URL` (pooled owner string; sensitive, but set it NOT marked secret: Netlify hides secret vars from functions), `NEON_AUTH_URL` (the auth base URL above). Old `VITE_SUPABASE_*` / `SUPABASE_SERVICE_ROLE_KEY` are unused.
+- Old Supabase project `aajllpghqmeulnvlruaj`: deleted (gone since ~Nov 9 2026).
 - GA4 Measurement ID: `G-5BC4HZ0HNB`
 - Domain: https://launchpilot.dizid.com (canonical since T-0689). Old paid domain launchpilot.marketing no longer resolved on 2026-12-03; netlify.toml 301s it (and launchpilot2.netlify.app) to the dizid host. Netlify's primary domain setting still says launchpilot.marketing (Marc's to change).
 - Netlify site: `launchpilot2` (ID: `e154184f-55fc-4fbf-9a5f-a8431bfc4aa8`)

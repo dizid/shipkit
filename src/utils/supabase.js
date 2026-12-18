@@ -1,27 +1,35 @@
 /**
- * Supabase Client Configuration
+ * Backend client (Neon since T-0951, 2026-12-18)
  *
- * This utility initializes and exports the Supabase client for use throughout the application.
- * Supabase provides real-time database, authentication, and storage capabilities.
+ * The old Supabase project was deleted, so auth + database now run on Neon:
+ * Neon Auth (managed Better Auth) for sign-in and the Neon Data API for
+ * database reads/writes. `@neon/neon-js/supabase` gives the same API as
+ * supabase-js (client.auth.*, client.from()), so the rest of the app is unchanged;
+ * the export keeps its old name `supabase` for that reason.
  *
- * Configuration:
- * - VITE_SUPABASE_URL: Your Supabase project URL
- * - VITE_SUPABASE_ANON_KEY: Anonymous public key (safe for client-side)
+ * By default both go through this site's own /api/auth and /api/data paths,
+ * which netlify.toml proxies to Neon: the login cookie is then first-party
+ * (Safari blocks third-party cookies). Optional overrides (public values),
+ * e.g. for local dev against Neon directly:
+ * - VITE_NEON_AUTH_URL: Neon Auth base URL (.../neondb/auth)
+ * - VITE_NEON_DATA_API_URL: Neon Data API URL (.../neondb/rest/v1)
  */
 
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@neon/neon-js/supabase'
 
-// Validate required environment variables
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+// Same-origin proxy paths unless overridden (see netlify.toml)
+const siteOrigin = window.location.origin
+const neonAuthUrl = import.meta.env.VITE_NEON_AUTH_URL || `${siteOrigin}/api/auth`
+const neonDataApiUrl = import.meta.env.VITE_NEON_DATA_API_URL || `${siteOrigin}/api/data`
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('Missing Supabase environment variables. Please check your .env file.')
-  throw new Error('Supabase configuration missing')
-}
+// Initialize and export the client (Supabase-compatible API)
+export const supabase = createClient({
+  auth: { url: neonAuthUrl },
+  dataApi: { url: neonDataApiUrl },
+})
 
-// Initialize and export the Supabase client
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+/** Minimum password length (Neon Auth / Better Auth default). */
+export const MIN_PASSWORD_LENGTH = 8
 
 /**
  * Get Authorization headers for serverless function calls.
@@ -43,7 +51,7 @@ export async function getAuthHeaders() {
  * Sign up a new user with email and password
  * Handles both email confirmation and auto-confirmation scenarios
  * @param {string} email - User email address
- * @param {string} password - User password (min 6 characters)
+ * @param {string} password - User password (min 8 characters)
  * @returns {object} {success, requiresConfirmation, error}
  */
 export async function signUp(email, password) {
@@ -57,7 +65,9 @@ export async function signUp(email, password) {
       // Provide detailed error messages
       const errorMap = {
         'User already registered': 'This email is already registered. Please sign in instead.',
-        'Password should be at least 6 characters': 'Password must be at least 6 characters.',
+        'User already exists': 'This email is already registered. Please sign in instead.',
+        'Password should be at least': 'Password must be at least 8 characters.',
+        'Password too short': 'Password must be at least 8 characters.',
         'Invalid email': 'Please enter a valid email address.',
         'signup disabled': 'Sign up is currently disabled. Please try again later.',
       }
@@ -103,6 +113,7 @@ export async function signIn(email, password) {
       // Provide detailed error messages for common auth errors
       const errorMap = {
         'invalid login credentials': 'Invalid email or password. Please check and try again.',
+        'invalid email or password': 'Invalid email or password. Please check and try again.',
         'email not confirmed': 'Please confirm your email first. Check your inbox for a confirmation link.',
         'invalid_grant': 'Invalid email or password.',
         'user not found': 'This email is not registered. Please sign up first.',
@@ -171,7 +182,8 @@ export const onAuthStateChanged = (callback) => {
  */
 export async function resetPassword(email) {
   try {
-    // Important: redirect must match URL configured in Supabase dashboard
+    // The e-mail link goes to Neon Auth, which sends the user here with ?token=...
+    // The origin must be a trusted domain in the Neon Auth settings.
     const resetRedirectUrl = `${window.location.origin}/reset-password`
 
     const { data, error } = await supabase.auth.resetPasswordForEmail(email, {

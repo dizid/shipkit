@@ -2,9 +2,10 @@
 // Sign-up is free, so the per-user monthly limit alone doesn't bound Marc's
 // Anthropic bill: there is also a ceiling for all users together per UTC day.
 // Fails CLOSED: if usage can't be counted, no AI call is made (before, a
-// failed count or a missing Supabase client let every request through).
+// failed count or a missing database client let every request through).
 // Counts come from the existing ai_usage rows (one per answered call, written
 // by claude-proxy's trackAIUsage), so no new table.
+// Since T-0951 the counts come from Neon through utils/db.cjs (was Supabase).
 
 const TIER_LIMITS = { free: 40, launcher: 400, pro: 400 }
 
@@ -15,71 +16,64 @@ const GLOBAL_DAILY_AI_CAP = 100
 
 /**
  * Decide whether this user may make one more AI call now.
- * @param {object|null} supabase - service-role Supabase client
+ * @param {object|null} db - utils/db.cjs (or a test fake): isConfigured, countAiUsage, getSubscription
  * @param {string} userId - verified user id
  * @param {Date} [now]
  * @returns {Promise<{allowed: true} | {allowed: false, status: number, body: object}>}
  */
-async function checkAiQuota(supabase, userId, now = new Date()) {
-  if (!supabase) {
-    console.error('[aiQuota] Supabase not configured: refusing AI call (fail closed)')
+async function checkAiQuota(db, userId, now = new Date()) {
+  if (!db || !db.isConfigured()) {
+    console.error('[aiQuota] Database not configured: refusing AI call (fail closed)')
     return { allowed: false, status: 503, body: { error: 'AI generation is unavailable right now. Please try again later.' } }
   }
 
   const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
   const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
 
+  let userMonthCount
+  let allTodayCount
+  let subscription
   try {
-    const [userMonth, allToday, subscription] = await Promise.all([
-      supabase
-        .from('ai_usage')
-        .select('*', { count: 'exact', head: true })
-        .eq('user_id', userId)
-        .eq('app', 'launchpilot')
-        .gte('created_at', startOfMonth.toISOString()),
-      supabase
-        .from('ai_usage')
-        .select('*', { count: 'exact', head: true })
-        .eq('app', 'launchpilot')
-        .gte('created_at', startOfDay.toISOString()),
-      // maybeSingle: no subscription row = free tier, not an error
-      supabase
-        .from('subscriptions')
-        .select('tier')
-        .eq('user_id', userId)
-        .eq('app', 'launchpilot')
-        .maybeSingle(),
+    [userMonthCount, allTodayCount, subscription] = await Promise.all([
+      db.countAiUsage({ userId, since: startOfMonth }),
+      db.countAiUsage({ since: startOfDay }),
+      // A failed subscription lookup counts as the free tier (the lowest limit).
+      Promise.resolve()
+        .then(() => db.getSubscription(userId))
+        .catch((err) => {
+          console.error('[aiQuota] Subscription lookup failed, using free tier:', err.message)
+          return null
+        }),
     ])
-
-    if (userMonth.error || allToday.error || typeof userMonth.count !== 'number' || typeof allToday.count !== 'number') {
-      console.error('[aiQuota] Usage count failed: refusing AI call (fail closed)', userMonth.error?.message || allToday.error?.message || '')
-      return { allowed: false, status: 503, body: { error: 'AI generation is unavailable right now. Please try again later.' } }
-    }
-
-    if (allToday.count >= GLOBAL_DAILY_AI_CAP) {
-      console.error('[aiQuota] Global daily AI cap reached:', allToday.count)
-      return { allowed: false, status: 429, body: { error: 'AI generation is busy for today. Please try again tomorrow.' } }
-    }
-
-    // A failed subscription lookup counts as the free tier (the lowest limit).
-    const tier = subscription.data?.tier || 'free'
-    const limit = TIER_LIMITS[tier] || TIER_LIMITS.free
-    if (userMonth.count >= limit) {
-      return {
-        allowed: false,
-        status: 429,
-        body: {
-          error: 'Monthly AI generation quota exceeded',
-          quota: { used: userMonth.count, limit, tier, resetDate: startOfMonth.toISOString() },
-        },
-      }
-    }
-
-    return { allowed: true }
   } catch (err) {
-    console.error('[aiQuota] Quota check threw: refusing AI call (fail closed)', err.message)
+    console.error('[aiQuota] Usage count failed: refusing AI call (fail closed)', err.message)
     return { allowed: false, status: 503, body: { error: 'AI generation is unavailable right now. Please try again later.' } }
   }
+
+  if (typeof userMonthCount !== 'number' || typeof allTodayCount !== 'number') {
+    console.error('[aiQuota] Usage count was not a number: refusing AI call (fail closed)')
+    return { allowed: false, status: 503, body: { error: 'AI generation is unavailable right now. Please try again later.' } }
+  }
+
+  if (allTodayCount >= GLOBAL_DAILY_AI_CAP) {
+    console.error('[aiQuota] Global daily AI cap reached:', allTodayCount)
+    return { allowed: false, status: 429, body: { error: 'AI generation is busy for today. Please try again tomorrow.' } }
+  }
+
+  const tier = subscription?.tier || 'free'
+  const limit = TIER_LIMITS[tier] || TIER_LIMITS.free
+  if (userMonthCount >= limit) {
+    return {
+      allowed: false,
+      status: 429,
+      body: {
+        error: 'Monthly AI generation quota exceeded',
+        quota: { used: userMonthCount, limit, tier, resetDate: startOfMonth.toISOString() },
+      },
+    }
+  }
+
+  return { allowed: true }
 }
 
 module.exports = { checkAiQuota, TIER_LIMITS, GLOBAL_DAILY_AI_CAP }

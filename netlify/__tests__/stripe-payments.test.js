@@ -1,17 +1,22 @@
 // @vitest-environment node
 // T-0737: the LaunchPilot paid path, from the upgrade button's request to the
-// tier the webhook stores. Stripe and Supabase are fakes injected into
-// require's cache (the functions are CommonJS): nothing here talks to Stripe
-// or Supabase, creates a checkout or charges anyone.
+// tier the webhook stores. Stripe and the database module (utils/db.cjs) are
+// fakes injected into require's cache (the functions are CommonJS): nothing
+// here talks to Stripe or Neon, creates a checkout or charges anyone.
+// Sign-in (T-0951, Neon Auth): tokens are real EdDSA JWTs signed with a
+// throwaway key whose JWKS a local HTTP server serves, so utils/auth.cjs
+// verifies them for real.
 // Lives outside netlify/functions/ so Netlify never mistakes it for a function.
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest'
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest'
 import { createRequire } from 'node:module'
+import { createServer } from 'node:http'
+import { generateKeyPair, exportJWK, SignJWT } from 'jose'
 
 const require = createRequire(import.meta.url)
 
 const LAUNCHER_PRICE = 'price_launcher_test'
 const PRO_PRICE = 'price_pro_test'
-const USER = { id: 'user-123', email: 'buyer@example.com' }
+const USER = { id: '6f1c2a3b-4d5e-4f60-8a1b-2c3d4e5f6a7b', email: 'buyer@example.com' }
 
 // ---- Fakes -----------------------------------------------------------------
 
@@ -48,40 +53,31 @@ const db = { subscriptions: [], payments: [] }
 const writes = []
 let failWrites = false
 
-function fakeQuery(table) {
-  const filters = {}
-  let pendingWrite = null
-  const rows = () => db[table].filter((row) => Object.entries(filters).every(([k, v]) => row[k] === v))
-  const finishWrite = () => {
-    writes.push({ table, ...pendingWrite })
-    if (failWrites) return { error: new Error('db down') }
-    if (pendingWrite.op === 'insert') db[table].push(...pendingWrite.rows)
-    if (pendingWrite.op === 'update') rows().forEach((row) => Object.assign(row, pendingWrite.record))
-    return { error: null }
-  }
-  const query = {
-    select: () => query,
-    eq: (col, val) => {
-      filters[col] = val
-      // update(...).eq('id', x) is the end of an update chain
-      return pendingWrite?.op === 'update' ? Promise.resolve(finishWrite()) : query
-    },
-    limit: () => Promise.resolve({ data: rows(), error: null }),
-    single: () => Promise.resolve(rows()[0] ? { data: rows()[0], error: null } : { data: null, error: { code: 'PGRST116' } }),
-    maybeSingle: () => Promise.resolve({ data: rows()[0] ?? null, error: null }),
-    update: (record) => { pendingWrite = { op: 'update', record }; return query },
-    insert: (newRows) => { pendingWrite = { op: 'insert', rows: newRows }; return Promise.resolve(finishWrite()) }
-  }
-  return query
+function write(entry, apply) {
+  writes.push(entry)
+  if (failWrites) throw new Error('db down')
+  apply()
 }
 
-const fakeSupabase = {
-  auth: {
-    getUser: async (token) => token === 'good-token'
-      ? { data: { user: USER }, error: null }
-      : { data: null, error: { message: 'invalid JWT' } }
-  },
-  from: (table) => fakeQuery(table)
+/** In-memory stand-in for netlify/functions/utils/db.cjs (same function names) */
+const fakeDb = {
+  APP: 'launchpilot',
+  isConfigured: () => true,
+  getSubscription: async (userId) => db.subscriptions.find((r) => r.user_id === userId && r.app === 'launchpilot') ?? null,
+  upsertSubscription: async (userId, data) => write({ table: 'subscriptions', userId, data }, () => {
+    const row = db.subscriptions.find((r) => r.user_id === userId && r.app === 'launchpilot')
+    if (row) Object.assign(row, data)
+    else db.subscriptions.push({ user_id: userId, app: 'launchpilot', ...data })
+  }),
+  paymentExists: async (id) => db.payments.some((p) => p.provider_payment_id === id),
+  insertPayment: async (p) => write({ table: 'payments', ...p }, () => {
+    db.payments.push({
+      user_id: p.userId, amount: p.amount, status: p.status, provider_payment_id: p.providerPaymentId,
+      payment_type: p.paymentType, metadata: p.metadata
+    })
+  }),
+  hasCompletedOneTimePayment: async (userId) =>
+    db.payments.some((p) => p.user_id === userId && p.payment_type === 'one_time' && p.status === 'completed')
 }
 
 function stubModule(name, exports) {
@@ -89,23 +85,60 @@ function stubModule(name, exports) {
   require.cache[path] = { id: path, filename: path, loaded: true, exports }
 }
 
+// ---- Sign-in tokens (local JWKS server) ----------------------------------------
+
+let jwksServer
+let authOrigin
+let signingKey
+let goodToken
+
+/** A Neon-Auth-shaped JWT for USER, signed with `key` (default: the served key) */
+async function makeToken({ key = signingKey, expiresIn = '15m', issuer = authOrigin } = {}) {
+  return new SignJWT({ email: USER.email, role: 'authenticated' })
+    .setProtectedHeader({ alg: 'EdDSA', kid: 'test-key' })
+    .setSubject(USER.id)
+    .setIssuer(issuer)
+    .setAudience(authOrigin)
+    .setIssuedAt()
+    .setExpirationTime(expiresIn)
+    .sign(key)
+}
+
 // ---- Load the functions with the fakes ----------------------------------------
 
 let checkout
 let webhook
 
-beforeAll(() => {
+beforeAll(async () => {
+  // Throwaway Ed25519 key; its public half is served as the JWKS
+  const { publicKey, privateKey } = await generateKeyPair('EdDSA', { crv: 'Ed25519' })
+  signingKey = privateKey
+  const jwk = { ...(await exportJWK(publicKey)), kid: 'test-key', alg: 'EdDSA' }
+  jwksServer = createServer((req, res) => {
+    if (req.url === '/neondb/auth/.well-known/jwks.json') {
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ keys: [jwk] }))
+    } else {
+      res.writeHead(404)
+      res.end()
+    }
+  })
+  await new Promise((resolve) => jwksServer.listen(0, '127.0.0.1', resolve))
+  authOrigin = `http://127.0.0.1:${jwksServer.address().port}`
+  goodToken = await makeToken()
+
   process.env.STRIPE_SECRET_KEY = 'sk_test_dummy'
   process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test_dummy'
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-role-dummy'
-  process.env.VITE_SUPABASE_URL = 'https://example.supabase.co'
+  process.env.NEON_AUTH_URL = `${authOrigin}/neondb/auth`
   process.env.VITE_STRIPE_LAUNCHER_PRICE_ID = LAUNCHER_PRICE
   process.env.VITE_STRIPE_PRO_PRICE_ID = PRO_PRICE
   stubModule('stripe', FakeStripe)
-  stubModule('@supabase/supabase-js', { createClient: () => fakeSupabase })
+  stubModule('../functions/utils/db.cjs', fakeDb)
   checkout = require('../functions/stripe-checkout.cjs').handler
   webhook = require('../functions/stripe-webhook.cjs').handler
 })
+
+afterAll(() => new Promise((resolve) => jwksServer.close(resolve)))
 
 beforeEach(() => {
   stripeCalls.customers.length = 0
@@ -118,7 +151,7 @@ beforeEach(() => {
   webhookEvent = null
 })
 
-function checkoutEvent({ auth = 'Bearer good-token', body = {}, method = 'POST' } = {}) {
+function checkoutEvent({ auth = `Bearer ${goodToken}`, body = {}, method = 'POST' } = {}) {
   return {
     httpMethod: method,
     headers: { origin: 'https://launchpilot.dizid.com', ...(auth ? { authorization: auth } : {}) },
@@ -143,6 +176,20 @@ describe('stripe-checkout', () => {
     expect(res.statusCode).toBe(401)
     expect(stripeCalls.sessions).toHaveLength(0)
     expect(stripeCalls.customers).toHaveLength(0)
+  })
+
+  it('answers 401 for a forged, expired or wrong-issuer token, before any Stripe call', async () => {
+    const { privateKey: otherKey } = await generateKeyPair('EdDSA', { crv: 'Ed25519' })
+    const tokens = [
+      await makeToken({ key: otherKey }),
+      await makeToken({ expiresIn: Math.floor(Date.now() / 1000) - 60 }),
+      await makeToken({ issuer: 'https://evil.example' })
+    ]
+    for (const token of tokens) {
+      const res = await checkout(checkoutEvent({ auth: `Bearer ${token}`, body: { priceId: LAUNCHER_PRICE } }))
+      expect(res.statusCode).toBe(401)
+    }
+    expect(stripeCalls.sessions).toHaveLength(0)
   })
 
   it('rejects a missing or unknown price id with 400', async () => {
@@ -179,8 +226,20 @@ describe('stripe-checkout', () => {
     })
   })
 
+  it('a failed customer lookup still opens checkout (new customer), as before the Neon move', async () => {
+    const original = fakeDb.getSubscription
+    fakeDb.getSubscription = async () => { throw new Error('db down') }
+    try {
+      const res = await checkout(checkoutEvent({ body: { priceId: LAUNCHER_PRICE } }))
+      expect(res.statusCode).toBe(200)
+      expect(stripeCalls.customers).toHaveLength(1)
+    } finally {
+      fakeDb.getSubscription = original
+    }
+  })
+
   it('reuses the Stripe customer of a returning buyer', async () => {
-    db.subscriptions.push({ id: 1, user_id: USER.id, app: 'launchpilot', stripe_customer_id: 'cus_existing' })
+    db.subscriptions.push({ user_id: USER.id, app: 'launchpilot', stripe_customer_id: 'cus_existing' })
     await checkout(checkoutEvent({ body: { priceId: PRO_PRICE } }))
     expect(stripeCalls.customers).toHaveLength(0)
     expect(stripeCalls.sessions[0].customer).toBe('cus_existing')

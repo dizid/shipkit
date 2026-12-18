@@ -53,6 +53,23 @@
   status = 301
   force = true
 
+# Neon backend through our own domain (T-0951). The browser talks to
+# /api/auth (Neon Auth, managed Better Auth) and /api/data (Neon Data API) on
+# this site, so the login cookie is first-party: Safari/iPhone blocks the
+# third-party cookie a direct call to *.neon.tech would need. Public URLs, not secrets.
+# Must stay ABOVE the SPA fallback.
+[[redirects]]
+  from = "/api/auth/*"
+  to = "https://ep-old-violet-bdzxyuuy.neonauth.c-8.us-east-2.aws.neon.tech/neondb/auth/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/data/*"
+  to = "https://ep-old-violet-bdzxyuuy.apirest.c-8.us-east-2.aws.neon.tech/neondb/rest/v1/:splat"
+  status = 200
+  force = true
+
 # SPA fallback
 [[redirects]]
   from = "/*"

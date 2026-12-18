@@ -1,21 +1,27 @@
 /**
  * Shared authentication middleware for Netlify Functions
- * Verifies Supabase JWT from Authorization header
+ * Verifies the Neon Auth (managed Better Auth) JWT from the Authorization header
+ * against the auth service's public keys (JWKS). Since T-0951 (2026-12-18);
+ * before, this asked the now-deleted Supabase project.
+ *
+ * Env: NEON_AUTH_URL = the real Neon Auth base URL (https://ep-....neonauth..../neondb/auth),
+ * not the /api/auth proxy: tokens carry its origin as issuer and audience.
  */
 
-const { createClient } = require('@supabase/supabase-js')
+const { jwtVerify, createRemoteJWKSet } = require('jose')
 
-// Initialize Supabase client with service role key
-let supabase = null
-try {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.VITE_SUPABASE_URL) {
-    supabase = createClient(
-      process.env.VITE_SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    )
+// JWKS + expected issuer, built once per function instance (jose caches the keys)
+let verifier = null
+function getVerifier() {
+  if (verifier) return verifier
+  const authUrl = process.env.NEON_AUTH_URL
+  if (!authUrl) return null
+  const base = authUrl.replace(/\/+$/, '')
+  verifier = {
+    jwks: createRemoteJWKSet(new URL(`${base}/.well-known/jwks.json`)),
+    origin: new URL(base).origin
   }
-} catch (err) {
-  console.warn('[auth] Failed to initialize Supabase:', err.message)
+  return verifier
 }
 
 /**
@@ -39,17 +45,18 @@ function getCorsOrigin(event) {
 }
 
 /**
- * Verify authentication from Supabase JWT token
- * Extracts Bearer token from Authorization header and verifies with Supabase
+ * Verify authentication from the Neon Auth JWT
+ * Extracts the Bearer token from the Authorization header and checks its
+ * signature (EdDSA), expiry, issuer and audience.
  *
  * @param {Object} event - Netlify function event object
- * @returns {Promise<Object>} - { userId, user } on success
+ * @returns {Promise<Object>} - { userId, user: { id, email } } on success
  * @throws {Error} - If auth fails
  */
 async function verifyAuth(event) {
-  // Check Supabase is initialized
-  if (!supabase) {
-    console.error('[auth] Supabase not initialized - missing env vars')
+  const keys = getVerifier()
+  if (!keys) {
+    console.error('[auth] NEON_AUTH_URL not set')
     throw new Error('Authentication service not configured')
   }
 
@@ -67,22 +74,20 @@ async function verifyAuth(event) {
 
   const token = tokenMatch[1]
 
-  // Verify token with Supabase
   try {
-    const { data, error } = await supabase.auth.getUser(token)
+    const { payload } = await jwtVerify(token, keys.jwks, {
+      algorithms: ['EdDSA'],
+      issuer: keys.origin,
+      audience: keys.origin
+    })
 
-    if (error) {
-      console.error('[auth] Token verification failed:', error.message)
-      throw new Error('Invalid or expired token')
-    }
-
-    if (!data?.user) {
-      throw new Error('No user found for token')
+    if (!payload.sub) {
+      throw new Error('No user in token')
     }
 
     return {
-      userId: data.user.id,
-      user: data.user
+      userId: payload.sub,
+      user: { id: payload.sub, email: typeof payload.email === 'string' ? payload.email : null }
     }
   } catch (err) {
     console.error('[auth] Auth verification error:', err.message)
