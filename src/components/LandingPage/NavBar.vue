@@ -15,7 +15,7 @@
 
       <!-- CTA -->
       <div class="navbar__cta">
-        <router-link to="/auth" class="btn-primary navbar__cta-btn" @click="track('navbar')">
+        <router-link to="/auth?signup=1" class="btn-primary navbar__cta-btn" @click="track('navbar')">
           Get Started Free
         </router-link>
       </div>
@@ -33,7 +33,7 @@
       <a href="#features" class="navbar__mobile-link" @click="mobileNav('features')">Features</a>
       <a href="#pricing" class="navbar__mobile-link" @click="mobileNav('pricing')">Pricing</a>
       <a href="#faq" class="navbar__mobile-link" @click="mobileNav('faq')">FAQ</a>
-      <router-link to="/auth" class="btn-primary navbar__mobile-cta" @click="track('navbar-mobile')">
+      <router-link to="/auth?signup=1" class="btn-primary navbar__mobile-cta" @click="track('navbar-mobile')">
         Get Started Free
       </router-link>
     </div>

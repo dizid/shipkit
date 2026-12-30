@@ -176,15 +176,25 @@
 </template>
 
 <script setup>
-import { ref, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, watch, onBeforeUnmount } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { resetPassword, MIN_PASSWORD_LENGTH } from '@/utils/supabase'
 
+const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
-const isSignUp = ref(false)
+// "Start free" / pricing buttons link to /auth?signup=1 (or ?mode=signup) so new visitors
+// land on "Create Account". Plain /auth (log in, auth guard redirects) stays on sign-in.
+const wantsSignUp = (query) => query.signup === '1' || query.mode === 'signup'
+
+const isSignUp = ref(wantsSignUp(route.query))
+
+// The component is reused when only the query changes (e.g. /auth?signup=1 → /auth): follow the URL.
+watch(() => route.query, (query) => {
+  isSignUp.value = wantsSignUp(query)
+})
 const email = ref('')
 const password = ref('')
 const error = ref('')

@@ -13,7 +13,7 @@
         Just you and a clear path to your first paying users.
       </p>
       <router-link
-        to="/auth"
+        to="/auth?signup=1"
         class="btn-primary final-cta__btn"
         @click="trackCtaClick('final-cta')"
       >

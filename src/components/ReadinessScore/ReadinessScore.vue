@@ -3,7 +3,7 @@
     <!-- Nav -->
     <header class="score-nav">
       <router-link to="/" class="nav-logo">LAUNCHPILOT</router-link>
-      <router-link to="/auth" class="btn-primary" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;">
+      <router-link to="/auth?signup=1" class="btn-primary" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;">
         Start Free
       </router-link>
     </header>
@@ -130,7 +130,7 @@
 
         <!-- CTAs -->
         <div class="results-cta">
-          <router-link to="/auth" class="btn-primary btn-glow btn-large">
+          <router-link to="/auth?signup=1" class="btn-primary btn-glow btn-large">
             Fix These Gaps Free
           </router-link>
           <button class="btn-ghost" @click="shareScore">

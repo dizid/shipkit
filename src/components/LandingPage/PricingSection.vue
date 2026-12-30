@@ -26,7 +26,7 @@
             </li>
           </ul>
           <router-link
-            to="/auth"
+            to="/auth?signup=1"
             class="pricing__cta btn-ghost"
             @click="trackCta('pricing-free')"
           >
@@ -61,7 +61,7 @@
           </button>
           <router-link
             v-else
-            to="/auth"
+            to="/auth?signup=1"
             class="pricing__cta btn-highlight"
             @click="trackCta('pricing-launcher')"
           >
@@ -95,7 +95,7 @@
           </button>
           <router-link
             v-else
-            to="/auth"
+            to="/auth?signup=1"
             class="pricing__cta btn-accent"
             @click="trackCta('pricing-pro')"
           >
