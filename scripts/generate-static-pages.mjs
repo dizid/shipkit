@@ -67,7 +67,20 @@ async function main() {
     await writeFile(resolve(outDir, 'index.html'), renderPage(template, page), 'utf-8')
   }
 
-  console.log(`Generated ${PAGES.length} static SEO page(s).`)
+  // dist/404.html: what Netlify serves, with a 404 status, for any path that
+  // is neither a file nor an app route (netlify.toml, T-1054). It is the app
+  // itself, so visitors still land on the homepage (the router's catch-all),
+  // but crawlers get a 404, noindex and no canonical.
+  const notFound = renderPage(template, {
+    path: '/',
+    title: 'Page not found | LaunchPilot',
+    description: 'This page does not exist. Go to the LaunchPilot homepage.'
+  })
+    .replace(/\s*<link rel="canonical" href="[^"]*"\s*\/>/, '')
+    .replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>')
+  await writeFile(resolve(DIST, '404.html'), notFound, 'utf-8')
+
+  console.log(`Generated ${PAGES.length} static SEO page(s) and 404.html.`)
 }
 
 main().catch((err) => {

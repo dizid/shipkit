@@ -71,8 +71,33 @@
   force = true
 
 # SPA fallback
+# SPA fallback for the app's own client-side routes only (T-1054). Real files
+# (/, /pricing/, /score/, /guides/..., assets) are served as they are; any
+# other path gets dist/404.html with a real 404 status (it was a 200 with the
+# homepage: a "soft 404" for Google). Add a line here for every new
+# client-only route in src/router/index.js.
 [[redirects]]
-  from = "/*"
+  from = "/auth"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/reset-password"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/onboarding"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/dashboard/*"
   to = "/index.html"
   status = 200
 
