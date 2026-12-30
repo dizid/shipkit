@@ -29,7 +29,7 @@
       <!-- CTA buttons -->
       <div class="hero__actions">
         <router-link
-          to="/auth"
+          to="/auth?signup=1"
           class="btn-primary hero__btn-primary"
           @click="trackCtaClick('hero')"
         >
