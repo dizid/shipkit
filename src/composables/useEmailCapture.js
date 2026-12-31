@@ -35,9 +35,10 @@ export function useEmailCapture(source) {
         })
       })
 
-      const data = await resp.json()
+      // A gateway error page is not JSON: show the normal message, not a parse error
+      const data = await resp.json().catch(() => ({}))
 
-      if (!resp.ok) {
+      if (!resp.ok || !data.success) {
         throw new Error(data.error || 'Something went wrong. Try again.')
       }
 
