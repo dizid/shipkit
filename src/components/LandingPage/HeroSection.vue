@@ -61,7 +61,7 @@
 
       <!-- Email capture -->
       <div class="hero__capture">
-        <p class="hero__capture-label">Or get early access updates:</p>
+        <p class="hero__capture-label">Or get launch tips by email:</p>
         <form
           v-if="!submitted"
           class="hero__capture-form"

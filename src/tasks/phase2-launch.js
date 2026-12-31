@@ -78,7 +78,7 @@ export const phase2Tasks = [
       { id: 'app_name', type: 'text', label: 'App name', placeholder: 'e.g., LaunchPilot', required: true },
       { id: 'app_description', type: 'textarea', label: 'What does your app do?', placeholder: 'Brief description.', required: true },
       { id: 'target_audience', type: 'textarea', label: 'Target audience', placeholder: 'Who is your user?', required: true },
-      { id: 'launch_date', type: 'text', label: 'Launch date', placeholder: 'e.g., March 15, 2025', required: true }
+      { id: 'launch_date', type: 'text', label: 'Launch date', placeholder: 'e.g., March 15', required: true }
     ],
 
     aiConfig: {
