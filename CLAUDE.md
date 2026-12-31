@@ -72,9 +72,9 @@ All 33 tasks defined in `src/tasks/`:
 - `/dashboard/settings` - Project settings (auth + project required)
 
 ## Monetization Status
-Stripe integration NOT yet implemented. Tier gating defined in task schema only.
+Stripe is live: checkout, customer portal and webhook (`netlify/functions/stripe-*.cjs`). Launcher $29 one-time and Pro $9/month match Stripe (audit: `docs/stripe-audit-2026-12-31.md`). The webhook only acts on objects with `metadata.app = 'launchpilot'` (shared Stripe account).
+Tier gating: phase 4 (10 tasks) is Pro only, so Launcher unlocks 23 of 33, although the site says 33 (needs Marc).
 AI quota enforcement exists in claude-proxy (free: 40/mo, launcher: 400/mo, pro: 400/mo). Since T-0651 (2026-11-27) it lives in `netlify/functions/utils/aiQuota.cjs`: also a ceiling of 100 calls a UTC day for all users together (~$4.50 worst case), and it fails closed (count error or no DATABASE_URL = 503, no AI call). Test: `npx vitest run netlify/functions/utils/aiQuota.test.js`.
-Full implementation plan saved in Claude memory (MONEY.md).
 
 ## Deployment
 - GitHub repo: https://github.com/dizid/shipkit (repo name != brand name)

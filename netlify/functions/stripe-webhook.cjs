@@ -15,6 +15,11 @@ class UnrecoverableWebhookError extends Error {
   }
 }
 
+// The Stripe account is shared with other dizid apps, and Stripe sends every
+// app's events to every endpoint. Only objects that stripe-checkout.cjs tagged
+// are ours; others may carry a supabase_user_id too and must not be stored.
+const isOurs = (stripeObject) => stripeObject.metadata?.app === 'launchpilot'
+
 /**
  * Upsert subscription record (one row per user for LaunchPilot).
  * Throws when the database is missing or fails, so the handler answers 500
@@ -30,6 +35,8 @@ async function upsertSubscription(userId, data) {
  * Fires for both one-time payments (Launcher) and subscription starts (Pro)
  */
 async function handleCheckoutCompleted(session) {
+  if (!isOurs(session)) return
+
   const userId = session.metadata?.supabase_user_id
   if (!userId) {
     throw new UnrecoverableWebhookError('Missing supabase_user_id in session metadata')
@@ -92,6 +99,8 @@ async function handleCheckoutCompleted(session) {
  * Fires when subscription status changes (renewal, card update, etc.)
  */
 async function handleSubscriptionUpdated(subscription) {
+  if (!isOurs(subscription)) return
+
   const userId = subscription.metadata?.supabase_user_id
   if (!userId) {
     throw new UnrecoverableWebhookError(
@@ -117,6 +126,8 @@ async function handleSubscriptionUpdated(subscription) {
  * Downgrade to launcher if they have a prior one-time purchase, else free
  */
 async function handleSubscriptionDeleted(subscription) {
+  if (!isOurs(subscription)) return
+
   const userId = subscription.metadata?.supabase_user_id
   if (!userId) {
     throw new UnrecoverableWebhookError(
@@ -149,6 +160,8 @@ async function handlePaymentFailed(invoice) {
   if (!subscriptionId) return
 
   const subscription = await stripe.subscriptions.retrieve(subscriptionId)
+  if (!isOurs(subscription)) return
+
   const userId = subscription.metadata?.supabase_user_id
   if (!userId) {
     throw new UnrecoverableWebhookError(
