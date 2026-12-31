@@ -87,7 +87,7 @@
       </p>
 
       <!-- Success State -->
-      <div v-else class="text-center">
+      <div v-if="resetSuccess" class="text-center">
         <p
           class="text-lg font-semibold mb-3"
           style="color: #00ff88; font-family: var(--font-display);"
