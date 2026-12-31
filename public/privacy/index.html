@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0e27" />
+    <meta name="description" content="What LaunchPilot stores when you sign up, use AI help, pay or join the mailing list, which services process it, and how to reach us." />
+    <title>Privacy | LaunchPilot</title>
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://launchpilot.dizid.com/privacy/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://launchpilot.dizid.com/privacy/" />
+    <meta property="og:site_name" content="LaunchPilot" />
+    <meta property="og:title" content="Privacy | LaunchPilot" />
+    <meta property="og:description" content="What LaunchPilot stores when you sign up, use AI help, pay or join the mailing list, which services process it, and how to reach us." />
+    <meta property="og:image" content="https://launchpilot.dizid.com/og-image.svg" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Privacy | LaunchPilot" />
+    <meta name="twitter:description" content="What LaunchPilot stores when you sign up, use AI help, pay or join the mailing list, which services process it, and how to reach us." />
+    <meta name="twitter:image" content="https://launchpilot.dizid.com/og-image.svg" />
+
+    <!-- Legal page (T-1069). Static file in public/, copied to dist/ by Vite and served
+         before the SPA routes (netlify.toml). Same small stylesheet as public/guides/*.
+         Text describes only what the code does; check it again when the app changes. -->
+    <style>
+    :root { --bg: #0a0e27; --surface: #151932; --text: #f0f3f5; --muted: #b8c0d0; --primary: #00d9ff; --border: rgba(0, 217, 255, 0.2); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.65; }
+    header.site { border-bottom: 1px solid var(--border); }
+    header.site .inner, main, footer.site .inner { max-width: 760px; margin: 0 auto; padding: 16px 20px; }
+    header.site a { color: var(--text); text-decoration: none; font-weight: 700; }
+    header.site nav { display: flex; justify-content: space-between; align-items: center; }
+    header.site nav span a { margin-left: 16px; color: var(--muted); font-weight: 500; }
+    main { padding-top: 32px; padding-bottom: 48px; }
+    h1 { font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.5rem); line-height: 1.15; margin: 0 0 20px; }
+    h2 { font-size: 1.35rem; margin: 36px 0 10px; color: var(--primary); }
+    p, li { color: var(--text); }
+    a { color: var(--primary); }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; background: var(--surface); }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .cta { margin-top: 32px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .btn { display: inline-block; background: var(--primary); color: #04101f; font-weight: 700; padding: 12px 20px; border-radius: 8px; text-decoration: none; }
+    .cta span { color: var(--muted); }
+    footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <header class="site">
+      <div class="inner">
+        <nav><a href="/">LaunchPilot</a><span><a href="/score/">Readiness score</a><a href="/pricing/">Pricing</a></span></nav>
+      </div>
+    </header>
+    <main>
+<h1>Privacy</h1>
+<p>Last updated: 31 December 2026. This page says what LaunchPilot (launchpilot.dizid.com) does with your data. Questions: <a href="mailto:marc@dizid.com">marc@dizid.com</a>.</p>
+
+<h2>Your account</h2>
+<ul>
+<li>To create an account you give an email address and a password (at least 8 characters).</li>
+<li>Sign-in runs on Neon Auth. Your password is stored there as a hash, not as readable text.</li>
+<li>A login cookie on launchpilot.dizid.com keeps you signed in.</li>
+</ul>
+
+<h2>What you put into LaunchPilot</h2>
+<ul>
+<li>Your project (its name and description), the answers you type into tasks, the items you save and your project settings are stored in our database, so they are there when you come back.</li>
+<li>The database only gives this data to your own account. Other users can't see it.</li>
+</ul>
+
+<h2>AI help</h2>
+<ul>
+<li>When you ask for AI help on a task, the request (built from your task answers and project details) goes through our server to Anthropic's Claude API, which writes the answer.</li>
+<li>For each AI answer we record your account, the task, the AI model and the number of tokens used, to count your plan's AI allowance. That record does not contain the text of your request or the answer.</li>
+</ul>
+
+<h2>Payments</h2>
+<ul>
+<li>Paid plans (Launcher, $29 one-time; Pro, $9 a month) are paid through Stripe Checkout. You enter your card details at Stripe; they don't reach LaunchPilot.</li>
+<li>We give Stripe your account email and account ID. We store what Stripe sends back: your plan, your Stripe customer and subscription IDs, the subscription status and renewal date, and the amount and status of each payment.</li>
+<li>Pro can be managed or cancelled in your project settings under "Manage Billing", which opens Stripe's billing page.</li>
+</ul>
+
+<h2>Email sign-up forms</h2>
+<ul>
+<li>The email forms on the home page add your email address to our mailing list at Buttondown and to a list in our database, with which form you used.</li>
+<li>If you arrived through a link with campaign tags (utm_source, utm_medium, utm_campaign), those tags are saved with your email. They are kept in your browser's session storage until you close the tab.</li>
+</ul>
+
+<h2>Readiness score</h2>
+<p>The <a href="/score/">readiness score</a> is worked out in your browser. Your answers are not sent to us.</p>
+
+<h2>Analytics</h2>
+<p>The app pages load Google Analytics 4. It sets cookies and records page views and a few actions, such as button clicks, email sign-ups and account sign-ups.</p>
+
+<h2>Services we use</h2>
+<ul>
+<li>Netlify: hosting and server functions.</li>
+<li>Neon: database and sign-in, on servers in the United States (AWS us-east-2).</li>
+<li>Stripe: payments.</li>
+<li>Anthropic: AI answers.</li>
+<li>Buttondown: mailing list.</li>
+<li>Google: analytics.</li>
+</ul>
+
+<h2>Your data, your call</h2>
+<p>To see, correct or delete your data, or to come off the mailing list, email <a href="mailto:marc@dizid.com">marc@dizid.com</a>.</p>
+    </main>
+    <footer class="site">
+      <div class="inner"><a href="/">LaunchPilot</a> · <a href="/pricing/">Pricing</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="mailto:marc@dizid.com">marc@dizid.com</a></div>
+    </footer>
+  </body>
+</html>

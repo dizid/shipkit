@@ -40,8 +40,9 @@
         <a href="/guides/launch-checklist-for-indie-developers/" class="footer__link">Launch checklist</a>
         <a href="/guides/what-to-do-after-you-ship-your-app/" class="footer__link">After you ship</a>
         <a href="/guides/launchpilot-vs-boilerplate/" class="footer__link">LaunchPilot vs boilerplate</a>
-        <a href="#" class="footer__link">Privacy</a>
-        <a href="#" class="footer__link">Terms</a>
+        <!-- Static legal pages (public/privacy, public/terms, T-1069) -->
+        <a href="/privacy/" class="footer__link">Privacy</a>
+        <a href="/terms/" class="footer__link">Terms</a>
         <a
           href="https://x.com"
           target="_blank"
