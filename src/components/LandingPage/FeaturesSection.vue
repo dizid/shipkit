@@ -48,7 +48,7 @@ const features = [
     description:
       '33 tasks in the order that actually works. Pre-launch prep before the launch, retention before paid acquisition. No wasted effort on the wrong thing at the wrong time.',
     example:
-      'Task 8: "Submit to 5 directories" comes with a pre-built submission template and a list of the directories that still drive traffic.'
+      'Task 13 (SEO Foundation) has you submit to 5 SaaS and developer tool directories, with suggestions like SaaSHub, AlternativeTo and G2.'
   },
   {
     icon: '🔒',
@@ -57,7 +57,7 @@ const features = [
     description:
       'Every task comes with copy templates, checklists, and decision frameworks. Clone, edit, publish. No starting from scratch every time.',
     example:
-      'Cold email template for reaching out to potential early adopters — 47% open rate in testing.'
+      'Cold email template for reaching out to potential early adopters.'
   }
 ]
 </script>

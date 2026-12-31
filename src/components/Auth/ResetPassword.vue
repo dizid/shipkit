@@ -34,7 +34,7 @@
       </div>
 
       <!-- Reset Form -->
-      <form v-if="!resetSuccess" @submit.prevent="handleReset" class="space-y-4">
+      <form v-if="!resetSuccess && !linkInvalid" @submit.prevent="handleReset" class="space-y-4">
         <div>
           <label
             for="password"
@@ -80,8 +80,14 @@
         </button>
       </form>
 
+      <!-- Bad or missing token: offer a way out instead of a dead form -->
+      <p v-if="linkInvalid" style="color: var(--cyberpunk-text-secondary); font-size: 0.875rem;">
+        <router-link to="/auth" style="color: var(--cyberpunk-primary); font-weight: 600;">Back to sign in</router-link>,
+        then choose "Forgot password?" to get a new link.
+      </p>
+
       <!-- Success State -->
-      <div v-else class="text-center">
+      <div v-if="resetSuccess" class="text-center">
         <p
           class="text-lg font-semibold mb-3"
           style="color: #00ff88; font-family: var(--font-display);"
@@ -117,6 +123,7 @@ const resetSuccess = ref(false)
 let redirectTimeout = null
 // One-time reset token from the e-mail link (?token=...); Better Auth adds ?error=INVALID_TOKEN on a bad link
 const resetToken = typeof route.query.token === 'string' ? route.query.token : ''
+const linkInvalid = !resetToken || Boolean(route.query.error)
 
 const handleReset = async () => {
   error.value = ''
@@ -158,9 +165,8 @@ const handleReset = async () => {
 
 onMounted(() => {
   // Without a token from the e-mail link there is nothing to reset
-  if (!resetToken || route.query.error) {
+  if (linkInvalid) {
     error.value = 'Invalid or expired reset link. Please request a new password reset.'
-    isLoading.value = true
   }
 })
 

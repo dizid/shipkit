@@ -11,10 +11,10 @@
         <span class="badge badge-highlight" style="font-size: 0.65rem;">BETA</span>
       </div>
       <div class="flex items-center gap-4">
-        <span style="color: var(--cyberpunk-text-secondary); font-size: 0.85rem;">
+        <span class="hidden sm:inline" style="color: var(--cyberpunk-text-secondary); font-size: 0.85rem;">
           {{ userEmail }}
         </span>
-        <button @click="handleSignOut" class="btn-ghost" style="padding: 0.375rem 0.75rem; font-size: 0.8rem;">
+        <button @click="handleSignOut" class="btn-ghost whitespace-nowrap" style="padding: 0.375rem 0.75rem; font-size: 0.8rem;">
           Sign Out
         </button>
       </div>

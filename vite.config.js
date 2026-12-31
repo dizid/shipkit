@@ -16,6 +16,10 @@ export default defineConfig(({ mode }) => {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   },
+  // e2e/ holds Playwright specs: vitest must not pick them up
+  test: {
+    exclude: ['**/node_modules/**', 'e2e/**']
+  },
   server: {
     port: 3000,
     strictPort: true,

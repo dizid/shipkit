@@ -92,7 +92,7 @@ export const phase1Tasks = [
         id: 'app_description',
         type: 'textarea',
         label: 'What does your app do? (1-3 sentences)',
-        placeholder: 'e.g., LaunchPilot is a 32-task launch checklist for indie developers. It guides you through pre-launch, launch week, and your first 30 days with step-by-step tasks and AI-generated copy.',
+        placeholder: 'e.g., LaunchPilot is a 33-task launch checklist for indie developers. It guides you through pre-launch, launch week, and your first 30 days with step-by-step tasks and AI-generated copy.',
         required: true
       },
       {
@@ -106,7 +106,7 @@ export const phase1Tasks = [
         id: 'key_features',
         type: 'textarea',
         label: 'Top 3 features or benefits (one per line)',
-        placeholder: 'Guided 32-task checklist organized by launch phase\nAI generates headlines, emails, and social posts\nStep-by-step walkthroughs with recommended tools',
+        placeholder: 'Guided 33-task checklist organized by launch phase\nAI generates headlines, emails, and social posts\nStep-by-step walkthroughs with recommended tools',
         required: true
       }
     ],
@@ -163,7 +163,7 @@ Short, action-oriented. Should tell them exactly what happens when they click (e
       },
       {
         title: 'Solution paragraph',
-        content: `[App name] gives you a proven 32-task checklist organized by launch phase — pre-launch, launch week, first 30 days, and scaling. Each task has step-by-step instructions, recommended tools (with free tiers listed), and an AI that writes the copy for you. Follow the tasks in order and you'll go from "built it, now what?" to first paying customers.`
+        content: `[App name] gives you a proven 33-task checklist organized by launch phase — pre-launch, launch week, first 30 days, and scaling. Each task has step-by-step instructions, recommended tools (with free tiers listed), and an AI that writes the copy for you. Follow the tasks in order and you'll go from "built it, now what?" to first paying customers.`
       }
     ],
 
@@ -316,7 +316,7 @@ Short, action-oriented. Should tell them exactly what happens when they click (e
         id: 'launch_date',
         type: 'text',
         label: 'Planned launch date (approximate is fine)',
-        placeholder: 'e.g., March 15, 2025 or "in about 3 weeks"',
+        placeholder: 'e.g., March 15 or "in about 3 weeks"',
         required: false
       }
     ],
@@ -771,7 +771,7 @@ Reply with your answer — even "this isn't a problem for me" is useful.`
         id: 'ph_tagline',
         type: 'text',
         label: 'Draft Product Hunt tagline (max 60 characters)',
-        placeholder: 'e.g., 32-task launch playbook for indie developers',
+        placeholder: 'e.g., 33-task launch playbook for indie developers',
         required: false
       }
     ],

@@ -1196,6 +1196,12 @@ function formatDate(iso) {
   padding: 4rem 2rem;
 }
 
+/* The link is inline by default, so its padding overlapped the text above */
+.task-not-found .btn-primary {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
 /* ── Animations ──────────────────────────────────────────────────── */
 @keyframes pulse {
   0%, 100% { opacity: 1; }
