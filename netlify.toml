@@ -7,8 +7,10 @@
   node_bundler = "esbuild"
 
 [dev]
-  port = 3000
-  targetPort = 3001
+  # Only used by `netlify dev` (normal dev is `npm run dev`). Vite listens on
+  # 3000 (vite.config.js); the Netlify proxy in front of it needs its own port.
+  port = 8888
+  targetPort = 3000
   functionsPort = 9999
   autoLaunch = false
 
