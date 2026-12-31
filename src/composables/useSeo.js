@@ -8,12 +8,12 @@ import { useHead, useSeoMeta } from '@unhead/vue'
  * @param {string} options.title       - Page title (appended with "| LaunchPilot")
  * @param {string} options.description - Meta description
  * @param {string} [options.path]      - Route path for canonical URL (e.g. '/pricing')
- * @param {string} [options.image]     - Absolute OG image URL (falls back to og-image.svg)
+ * @param {string} [options.image]     - Absolute OG image URL (falls back to og-image.png)
  */
 export function useSeo({ title, description, path, image }) {
   const baseUrl = 'https://launchpilot.dizid.com'
   const fullUrl = `${baseUrl}${path || '/'}`
-  const fullImage = image || `${baseUrl}/og-image.svg`
+  const fullImage = image || `${baseUrl}/og-image.png`
 
   useHead({
     title: `${title} | LaunchPilot`,
