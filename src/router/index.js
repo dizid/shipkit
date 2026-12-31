@@ -16,13 +16,16 @@
  * - Unauthenticated users hitting a protected route → /auth
  * - Authenticated users without a project → /onboarding
  * - Authenticated users with a project can access dashboard routes
- * - Authenticated users hitting /auth or / → /dashboard
+ * - Authenticated users hitting /auth or / → /dashboard, or /pricing?plan=... if they
+ *   picked a paid plan before logging in
  * - Authenticated users without a project hitting /dashboard → /onboarding
  */
 
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useProjectStore } from '@/stores/projectStore'
+import { useAnalytics } from '@/composables/useAnalytics'
+import { rememberPlanFromQuery, takePostAuthRoute, toPaidPlan } from '@/utils/plans'
 
 // ─── Route components ─────────────────────────────────────────────────────────
 
@@ -156,8 +159,23 @@ async function ensureProjectsLoaded(projectStore) {
   await projectStore.fetchProjects()
 }
 
+/**
+ * GA4 purchase on the return from Stripe Checkout (success_url in stripe-checkout.cjs).
+ * Tracked here and not in the dashboard: a new buyer has no project yet, so the
+ * guard sends them to /onboarding and the dashboard never sees the query.
+ */
+function trackCheckoutReturn({ checkout, plan, session_id: sessionId }) {
+  const paidPlan = toPaidPlan(plan)
+  if (checkout === 'success' && paidPlan && String(sessionId).startsWith('cs_')) {
+    useAnalytics().trackPurchase(paidPlan, sessionId)
+  }
+}
+
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
+
+  if (to.name === 'Dashboard') trackCheckoutReturn(to.query)
+  if (to.name === 'Auth') rememberPlanFromQuery(to.query)
 
   // Wait for auth to initialize — prevents race condition on hard page load
   await waitForAuth(authStore)
@@ -170,9 +188,9 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
-  // Authenticated user hitting public auth pages or landing → dashboard
+  // Authenticated user hitting public auth pages or landing → dashboard (or the plan they picked)
   if ((to.name === 'Auth' || to.name === 'Home') && isAuthenticated) {
-    next({ name: 'Dashboard' })
+    next(takePostAuthRoute(to.name === 'Auth' ? to.query : {}))
     return
   }
 

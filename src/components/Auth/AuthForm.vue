@@ -13,6 +13,9 @@
         <p style="color: var(--cyberpunk-text-secondary); font-size: 0.9rem;">
           {{ isSignUp ? 'Start your 33-step launch journey' : 'Sign in to your LaunchPilot account' }}
         </p>
+        <p v-if="pendingPlan" class="mt-2" style="color: var(--cyberpunk-text); font-size: 0.9rem;">
+          Your plan: <strong>{{ pendingPlan.name }}</strong> ({{ pendingPlan.priceLabel }}). You can continue to payment after this step.
+        </p>
       </div>
 
       <!-- Error Alert -->
@@ -176,14 +179,20 @@
 </template>
 
 <script setup>
-import { ref, watch, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
+import { useAnalytics } from '@/composables/useAnalytics'
 import { resetPassword, MIN_PASSWORD_LENGTH } from '@/utils/supabase'
+import { PAID_PLANS, getPendingPlan, takePostAuthRoute } from '@/utils/plans'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const { trackSignup } = useAnalytics()
+
+// Paid plan picked on the pricing cards before coming here, if any
+const pendingPlan = computed(() => PAID_PLANS[getPendingPlan(route.query)] || null)
 
 // "Start free" / pricing buttons link to /auth?signup=1 (or ?mode=signup) so new visitors
 // land on "Create Account". Plain /auth (log in, auth guard redirects) stays on sign-in.
@@ -250,12 +259,14 @@ const handleSubmit = async () => {
         return
       }
 
+      trackSignup(getPendingPlan(route.query))
+
       if (result.requiresConfirmation) {
         message.value = result.message
       } else {
-        message.value = result.message
+        message.value = pendingPlan.value ? 'Account created! Taking you to your plan...' : result.message
         signupRedirectTimeout = setTimeout(() => {
-          router.push('/dashboard')
+          router.push(takePostAuthRoute(route.query))
         }, 1500)
       }
 
@@ -270,7 +281,7 @@ const handleSubmit = async () => {
       }
       message.value = 'Login successful! Redirecting...'
       loginRedirectTimeout = setTimeout(() => {
-        router.push('/dashboard')
+        router.push(takePostAuthRoute(route.query))
       }, 500)
     }
   } catch (err) {

@@ -35,7 +35,7 @@
         </div>
 
         <!-- Launcher — Most Popular -->
-        <div class="pricing__card pricing__card--launcher">
+        <div class="pricing__card pricing__card--launcher" :class="{ 'pricing__card--selected': selectedPlan === 'launcher' }">
           <div class="pricing__popular-badge">MOST POPULAR</div>
           <div class="pricing__card-tier">Launcher</div>
           <div class="pricing__price">
@@ -55,13 +55,13 @@
             v-else-if="isAuthenticated"
             class="pricing__cta btn-highlight"
             :disabled="subscriptionStore.isLoading"
-            @click="handleCheckout('launcher')"
+            @click="startCheckout('launcher')"
           >
-            Get Launcher — $29
+            {{ selectedPlan === 'launcher' ? 'Continue to payment' : 'Get Launcher — $29' }}
           </button>
           <router-link
             v-else
-            to="/auth?signup=1"
+            :to="signupLinkFor('launcher')"
             class="pricing__cta btn-highlight"
             @click="trackCta('pricing-launcher')"
           >
@@ -70,7 +70,7 @@
         </div>
 
         <!-- Pro -->
-        <div class="pricing__card pricing__card--pro">
+        <div class="pricing__card pricing__card--pro" :class="{ 'pricing__card--selected': selectedPlan === 'pro' }">
           <div class="pricing__card-tier">Pro</div>
           <div class="pricing__price">
             <span class="pricing__amount">$9</span>
@@ -89,13 +89,13 @@
             v-else-if="isAuthenticated"
             class="pricing__cta btn-accent"
             :disabled="subscriptionStore.isLoading"
-            @click="handleCheckout('pro')"
+            @click="startCheckout('pro')"
           >
-            Get Pro — $9/mo
+            {{ selectedPlan === 'pro' ? 'Continue to payment' : 'Get Pro — $9/mo' }}
           </button>
           <router-link
             v-else
-            to="/auth?signup=1"
+            :to="signupLinkFor('pro')"
             class="pricing__cta btn-accent"
             @click="trackCta('pricing-pro')"
           >
@@ -103,6 +103,8 @@
           </router-link>
         </div>
       </div>
+
+      <p v-if="checkoutError" class="pricing__error" role="alert">{{ checkoutError }}</p>
 
       <p class="pricing__footer-note">
         All plans include a 30-day money-back guarantee. No questions asked.
@@ -116,10 +118,13 @@ import { computed } from 'vue'
 import { useAnalytics } from '@/composables/useAnalytics'
 import { useAuthStore } from '@/stores/authStore'
 import { useSubscriptionStore } from '@/stores/subscriptionStore'
+import { usePlanCheckout } from '@/composables/usePlanCheckout'
+import { signupLinkFor } from '@/utils/plans'
 
 const { trackCtaClick } = useAnalytics()
 const authStore = useAuthStore()
 const subscriptionStore = useSubscriptionStore()
+const { selectedPlan, checkoutError, startCheckout } = usePlanCheckout()
 
 const isAuthenticated = computed(() => authStore.isAuthenticated)
 
@@ -129,16 +134,6 @@ function isCurrentTier(tier) {
 
 function trackCta(location) {
   trackCtaClick(location)
-}
-
-const priceIds = {
-  launcher: import.meta.env.VITE_STRIPE_LAUNCHER_PRICE_ID,
-  pro: import.meta.env.VITE_STRIPE_PRO_PRICE_ID
-}
-
-async function handleCheckout(tier) {
-  trackCta(`pricing-${tier}`)
-  await subscriptionStore.createCheckoutSession(priceIds[tier])
 }
 
 const freeFeatures = [
@@ -238,6 +233,18 @@ const proFeatures = [
 
 .pricing__card--pro {
   border: 2px solid var(--cyberpunk-accent);
+}
+
+/* Plan picked before signup (/pricing?plan=...) */
+.pricing__card--selected {
+  outline: 3px solid var(--cyberpunk-primary);
+  outline-offset: 4px;
+}
+
+.pricing__error {
+  text-align: center;
+  margin-top: 2rem;
+  color: var(--cyberpunk-accent-light);
 }
 
 .pricing__popular-badge {
