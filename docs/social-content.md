@@ -93,7 +93,7 @@ I built LaunchPilot to fix that.
 
 **Why I built it:** I kept seeing the same pattern. Developers who could ship code in their sleep were paralyzed when it came to writing a Product Hunt post or figuring out what to do in week 2 after launch. The knowledge exists — it's scattered across a thousand blog posts, YouTube videos, and Twitter threads. LaunchPilot packages it into an actionable system.
 
-**Current state:** Launched today. Phase 1 is free (5 tasks). Launcher tier ($29 one-time) unlocks all 32 tasks and unlimited AI generations. Pro ($9/month) adds monthly new strategies and priority support.
+**Current state:** Launched today. Phase 1 is free (5 tasks). Launcher tier ($29 one-time) unlocks all 32 tasks and 400 AI generations a month. Pro ($9/month) adds the Phase 4 scaling tasks.
 
 **Questions for the community:**
 - What's the biggest thing you got wrong on your first launch?
@@ -127,8 +127,8 @@ Most developers can ship an app in a weekend. Getting users is the hard part —
 
 **Pricing:**
 - Free: Phase 1 (5 foundation tasks)
-- Launcher: $29 one-time — all 32 tasks, unlimited AI generations, lifetime access
-- Pro: $9/month — everything in Launcher plus monthly new strategies and priority support
+- Launcher: $29 one-time — all 32 tasks, 400 AI generations a month, lifetime access
+- Pro: $9/month — everything in Launcher plus the Phase 4 scaling tasks
 
 If you've ever shipped something and heard nothing back, this is for you.
 

@@ -77,7 +77,7 @@
             <span class="pricing__period">/month</span>
           </div>
           <p class="pricing__desc">
-            Everything in Launcher plus monthly new strategies and priority support.
+            For when your launch is done: everything in Launcher, with the Phase 4 scaling tasks.
           </p>
           <ul class="pricing__features">
             <li v-for="f in proFeatures" :key="f">
@@ -145,14 +145,13 @@ const freeFeatures = [
   'Phase 1: Pre-Launch (5 tasks)',
   'Basic AI advice (5 uses/month)',
   'Positioning template',
-  'Landing page checklist',
-  'Community access'
+  'Landing page checklist'
 ]
 
 const launcherFeatures = [
   'Everything in Free',
   'All 33 tasks across 4 phases',
-  'Unlimited AI copy generation',
+  '400 AI generations a month',
   'Email sequence templates',
   'Directory submission pack',
   'Launch day playbook',
@@ -161,11 +160,8 @@ const launcherFeatures = [
 
 const proFeatures = [
   'Everything in Launcher',
-  'Monthly new growth strategies',
-  'Priority support (24h response)',
-  'Lifetime updates',
-  'Private Discord community',
-  'Founder office hours (monthly)'
+  'Phase 4: Scaling (10 tasks)',
+  'Lifetime updates'
 ]
 </script>
 
