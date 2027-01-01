@@ -25,7 +25,6 @@
           Check the <router-link to="/#faq" class="pricing-page__faq-link">FAQ on the home page</router-link>
           or email us at
           <a href="mailto:marc@dizid.com" class="pricing-page__faq-link">marc@dizid.com</a>.
-          We reply within 24 hours.
         </p>
       </div>
     </section>

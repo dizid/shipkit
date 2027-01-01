@@ -31,7 +31,7 @@ const tierConfig = computed(() => {
       features: [
         'All 33 launch tasks',
         'Templates & frameworks',
-        'Unlimited AI generations'
+        '400 AI generations a month'
       ]
     }
   }
@@ -43,8 +43,7 @@ const tierConfig = computed(() => {
     priceId: import.meta.env.VITE_STRIPE_PRO_PRICE_ID,
     features: [
       'Everything in Launcher',
-      'Monthly new strategies',
-      'Priority support'
+      'Phase 4: Scaling (10 tasks)'
     ]
   }
 })

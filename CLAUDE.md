@@ -36,8 +36,8 @@ All 33 tasks defined in `src/tasks/`:
 
 ## Pricing Tiers
 - **Free**: Phase 1 (Tasks 1-5) + limited AI advice
-- **Launcher** ($29 one-time): All 33 tasks + templates + unlimited AI
-- **Pro** ($9/month): Launcher + monthly new strategies + priority support
+- **Launcher** ($29 one-time): All 33 tasks + templates + 400 AI generations a month
+- **Pro** ($9/month): Launcher + Phase 4 scaling tasks
 
 ## Code Style
 - Variables/functions: camelCase
