@@ -216,8 +216,8 @@ describe('stripe-checkout', () => {
       customer: 'cus_new',
       mode: 'payment',
       line_items: [{ price: LAUNCHER_PRICE, quantity: 1 }],
-      success_url: 'https://launchpilot.dizid.com/dashboard?checkout=success',
-      cancel_url: 'https://launchpilot.dizid.com/pricing',
+      success_url: 'https://launchpilot.dizid.com/dashboard?checkout=success&plan=launcher&session_id={CHECKOUT_SESSION_ID}',
+      cancel_url: 'https://launchpilot.dizid.com/pricing?plan=launcher',
       metadata: { supabase_user_id: USER.id, app: 'launchpilot', tier: 'launcher' },
       payment_intent_data: { metadata: { supabase_user_id: USER.id, app: 'launchpilot', tier: 'launcher' } }
     })
