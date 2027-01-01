@@ -15,20 +15,23 @@ export function useSeo({ title, description, path, image }) {
   const fullUrl = `${baseUrl}${path || '/'}`
   const fullImage = image || `${baseUrl}/og-image.png`
 
+  // Same text as the prerendered tags in scripts/generate-static-pages.mjs
+  const fullTitle = `${title} | LaunchPilot`
+
   useHead({
-    title: `${title} | LaunchPilot`,
+    title: fullTitle,
     link: [{ rel: 'canonical', href: fullUrl }]
   })
 
   useSeoMeta({
-    ogTitle: title,
+    ogTitle: fullTitle,
     ogDescription: description,
     ogUrl: fullUrl,
     ogImage: fullImage,
     ogImageWidth: 1200,
     ogImageHeight: 630,
     twitterCard: 'summary_large_image',
-    twitterTitle: title,
+    twitterTitle: fullTitle,
     twitterDescription: description,
     twitterImage: fullImage
   })

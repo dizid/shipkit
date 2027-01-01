@@ -278,6 +278,17 @@ function scrollToPricing() {
   margin-top: 0.5rem;
 }
 
+/* Phones: reserve the web-font line count, so the narrower fallback font does
+   not push the buttons down when the fonts arrive (layout shift). */
+@media (max-width: 480px) {
+  .hero__headline { min-height: 3lh; }
+  .hero__sub { min-height: 4lh; }
+}
+
+@media (max-width: 420px) {
+  .hero__sub { min-height: 5lh; }
+}
+
 @media (max-width: 480px) {
   .hero {
     padding: 6rem 1rem 3rem;
