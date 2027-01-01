@@ -134,13 +134,17 @@ function scrollToPricing() {
   left: -100px;
 }
 
+/* Covers the whole hero and paints its orb as a gradient: its start point never
+   moves, so the web-font swap no longer causes a layout shift (CLS). */
 .hero__glow--magenta {
-  width: 500px;
-  height: 500px;
-  background: var(--cyberpunk-accent);
-  bottom: -80px;
-  right: -80px;
-  animation-delay: 2s;
+  inset: 0;
+  filter: none;
+  animation: none;
+  background: radial-gradient(
+    circle 370px at calc(100% - 170px) calc(100% - 170px),
+    var(--cyberpunk-accent) 0 130px,
+    transparent 100%
+  );
 }
 
 .hero__content {
