@@ -134,17 +134,13 @@ function scrollToPricing() {
   left: -100px;
 }
 
-/* Covers the whole hero and paints its orb as a gradient: its start point never
-   moves, so the web-font swap no longer causes a layout shift (CLS). */
 .hero__glow--magenta {
-  inset: 0;
-  filter: none;
-  animation: none;
-  background: radial-gradient(
-    circle 370px at calc(100% - 170px) calc(100% - 170px),
-    var(--cyberpunk-accent) 0 130px,
-    transparent 100%
-  );
+  width: 500px;
+  height: 500px;
+  background: var(--cyberpunk-accent);
+  bottom: -80px;
+  right: -80px;
+  animation-delay: 2s;
 }
 
 .hero__content {
@@ -280,6 +276,17 @@ function scrollToPricing() {
   color: var(--cyberpunk-accent-light);
   font-size: 0.875rem;
   margin-top: 0.5rem;
+}
+
+/* Phones: reserve the web-font line count, so the narrower fallback font does
+   not push the buttons down when the fonts arrive (layout shift). */
+@media (max-width: 480px) {
+  .hero__headline { min-height: 3lh; }
+  .hero__sub { min-height: 4lh; }
+}
+
+@media (max-width: 420px) {
+  .hero__sub { min-height: 5lh; }
 }
 
 @media (max-width: 480px) {
