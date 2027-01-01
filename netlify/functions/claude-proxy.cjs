@@ -4,29 +4,22 @@
 
 const db = require('./utils/db.cjs')
 const { verifyAuth, getCorsOrigin } = require('./utils/auth.cjs')
-const { checkAiQuota } = require('./utils/aiQuota.cjs')
+const { reserveAiCall, releaseAiCall } = require('./utils/aiQuota.cjs')
 
 /**
- * Track AI usage in the database (server-side, table owner)
+ * Messages this app sends: plain text from the user or the assistant. Anything
+ * else is refused, because image and document blocks can point to a URL whose
+ * tokens the input size limit below doesn't see.
  */
-async function trackAIUsage(userId, taskId, model, tokensInput, tokensOutput) {
-  try {
-    console.log('[claude-proxy] Tracking usage for task, tokens:', tokensOutput)
+function isTextMessage(msg) {
+  return (msg?.role === 'user' || msg?.role === 'assistant') &&
+    typeof msg.content === 'string' && msg.content.length > 0
+}
 
-    if (!db.isConfigured()) {
-      console.warn('[claude-proxy] Database not configured (DATABASE_URL) - skipping usage tracking')
-      return false
-    }
-
-    await db.insertAiUsage({ userId, taskId, model, tokensInput, tokensOutput })
-
-    console.log('[claude-proxy] Usage tracked successfully')
-    return true
-  } catch (err) {
-    // Don't throw - usage tracking should not fail the generation
-    console.error('[claude-proxy] Failed to track usage:', err.message)
-    return false
-  }
+/** The task id for the usage row; never a reason not to count a call. */
+function cleanTaskId(taskId) {
+  const id = String(taskId ?? '')
+  return /^[\w-]{1,64}$/.test(id) ? id : 'unknown'
 }
 
 exports.handler = async (event) => {
@@ -99,7 +92,7 @@ exports.handler = async (event) => {
     const userId = verifiedUserId
 
     // Validate messages array
-    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+    if (!Array.isArray(messages) || messages.length === 0 || !messages.every(isTextMessage)) {
       return {
         statusCode: 400,
         headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': getCorsOrigin(event) },
@@ -110,10 +103,7 @@ exports.handler = async (event) => {
     // Cap total input length to prevent oversized/abusive prompts driving up cost
     // (max_tokens below only clamps OUTPUT - this guards INPUT size)
     const MAX_INPUT_CHARS = 100000 // ~25k tokens, generous for this app's use case
-    const totalInputChars = messages.reduce((sum, msg) => {
-      const content = typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content || '')
-      return sum + content.length
-    }, 0)
+    const totalInputChars = messages.reduce((sum, msg) => sum + msg.content.length, 0)
     if (totalInputChars > MAX_INPUT_CHARS) {
       console.error('[claude-proxy] Input too large:', totalInputChars, 'chars (max', MAX_INPUT_CHARS, ')')
       return {
@@ -137,9 +127,13 @@ exports.handler = async (event) => {
       }
     }
 
-    // Check quota before calling Claude API: per-user monthly limit + daily
-    // ceiling for all users, fails closed (utils/aiQuota.cjs, T-0651)
-    const quota = await checkAiQuota(db, userId)
+    // Haiku 4.5: $1/$5 per 1M tokens (~3x cheaper than Sonnet 4.6)
+    const model = 'claude-haiku-4-5'
+
+    // Check the quota and count this call before calling Claude API: per-user
+    // monthly limit + daily ceiling for all users, fails closed
+    // (utils/aiQuota.cjs, T-0651, T-1196)
+    const quota = await reserveAiCall(db, { userId, taskId: cleanTaskId(taskId), model })
     if (!quota.allowed) {
       return {
         statusCode: quota.status,
@@ -148,8 +142,6 @@ exports.handler = async (event) => {
       }
     }
 
-    // Haiku 4.5: $1/$5 per 1M tokens (~3x cheaper than Sonnet 4.6)
-    const model = 'claude-haiku-4-5'
     console.log('[claude-proxy] Forwarding request to Claude API with model:', model)
     console.log('[claude-proxy] Request has', messages.length, 'message(s)')
 
@@ -174,7 +166,7 @@ exports.handler = async (event) => {
         },
         body: JSON.stringify({
           model,
-          messages,
+          messages: messages.map(({ role, content }) => ({ role, content })),
           temperature,
           max_tokens
         }),
@@ -195,6 +187,7 @@ exports.handler = async (event) => {
         }
       }
       console.error('[claude-proxy] Failed to connect to Claude API:', fetchError.message)
+      await releaseAiCall(db, quota.usageId)
       return {
         statusCode: 502,
         headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': getCorsOrigin(event) },
@@ -205,6 +198,7 @@ exports.handler = async (event) => {
     if (!claudeResponse.ok) {
       const errorText = await claudeResponse.text()
       console.error('[claude-proxy] Claude API error:', claudeResponse.status, errorText)
+      await releaseAiCall(db, quota.usageId)
       return {
         statusCode: 502,
         headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': getCorsOrigin(event) },
@@ -250,13 +244,14 @@ exports.handler = async (event) => {
 
     console.log('[claude-proxy] Successfully received response from Claude API')
 
-    // Track usage if userId and taskId provided
-    if (userId && taskId) {
-      const tokensInput = responseData.usage?.input_tokens ||
-        messages.reduce((sum, msg) => sum + (msg.content?.length || 0) / 4, 0)
-      const tokensOutput = responseData.usage?.output_tokens || textBlock.text.length / 4
-
-      await trackAIUsage(userId, taskId, model, Math.ceil(tokensInput), Math.ceil(tokensOutput))
+    // The call is already counted; a failure here only loses the token numbers
+    try {
+      await db.setAiUsageTokens(quota.usageId, {
+        tokensInput: responseData.usage?.input_tokens ?? Math.ceil(totalInputChars / 4),
+        tokensOutput: responseData.usage?.output_tokens ?? Math.ceil(textBlock.text.length / 4)
+      })
+    } catch (err) {
+      console.error('[claude-proxy] Failed to store token numbers:', err.message)
     }
 
     // Return the Claude response (content array format)

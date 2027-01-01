@@ -54,7 +54,7 @@ exports.handler = async (event) => {
     }
 
     // Create portal session
-    const origin = event.headers?.origin || 'https://launchpilot.dizid.com'
+    const origin = getCorsOrigin(event) // only our own hosts, never any Origin header
     const session = await stripe.billingPortal.sessions.create({
       customer: subData.stripe_customer_id,
       return_url: `${origin}/dashboard/settings`
