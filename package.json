@@ -15,16 +15,16 @@
   "dependencies": {
     "@neon/neon-js": "^0.10.5",
     "@neondatabase/serverless": "^1.2.2",
-    "@sentry/vue": "^10.78.3",
-    "@unhead/vue": "^2.1.19",
+    "@sentry/vue": "^11.30.0",
+    "@unhead/vue": "^3.5.5",
     "jose": "^6.3.1",
-    "pinia": "^3.0.4",
+    "pinia": "^4.1.1",
     "stripe": "^20.4.1",
     "vue": "^3.5.49",
-    "vue-router": "^4.6.5"
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
-    "@netlify/vite-plugin": "^2.12.9",
+    "@netlify/vite-plugin": "^3.2.0",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-vue": "^6.1.2",
