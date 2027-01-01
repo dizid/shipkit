@@ -5,6 +5,13 @@
 const db = require('./utils/db.cjs')
 const { getCorsOrigin } = require('./utils/auth.cjs')
 
+const MAX_EMAIL_LENGTH = 254
+const MAX_TEXT_LENGTH = 100
+
+/** A short text from the form, or undefined for anything else. */
+function shortText(value) {
+  return typeof value === 'string' && value.trim() ? value.trim().slice(0, MAX_TEXT_LENGTH) : undefined
+}
 
 exports.handler = async (event) => {
   const corsOrigin = getCorsOrigin(event)
@@ -32,11 +39,19 @@ exports.handler = async (event) => {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Invalid JSON' }) }
   }
 
-  const { email, source, utm_data } = body
+  const email = typeof body?.email === 'string' ? body.email.trim() : ''
 
   // Validate email
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > MAX_EMAIL_LENGTH || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { statusCode: 400, headers, body: JSON.stringify({ error: 'Valid email required' }) }
+  }
+
+  // Public endpoint: pass on only the known fields, as short texts
+  const source = shortText(body.source)
+  const utm = {}
+  for (const key of ['source', 'medium', 'campaign', 'content', 'term']) {
+    const value = shortText(body.utm_data?.[key])
+    if (value) utm[key] = value
   }
 
   // 1. Subscribe to Buttondown
@@ -54,7 +69,7 @@ exports.handler = async (event) => {
         body: JSON.stringify({
           email_address: email,
           type: 'regular',
-          metadata: { source: source || 'unknown', ...(utm_data || {}) },
+          metadata: { source: source || 'unknown', ...utm },
           tags: [source || 'landing-page']
         })
       })
@@ -77,7 +92,6 @@ exports.handler = async (event) => {
   let waitlistOk = false
   if (db.isConfigured()) {
     try {
-      const utm = utm_data || {}
       await db.insertWaitlist({
         email,
         source,

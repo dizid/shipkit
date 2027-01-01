@@ -92,7 +92,7 @@ exports.handler = async (event) => {
     }
 
     // Determine success/cancel URLs
-    const origin = event.headers?.origin || 'https://launchpilot.dizid.com'
+    const origin = getCorsOrigin(event) // only our own hosts, never any Origin header
     const successUrl = `${origin}/dashboard?checkout=success`
     const cancelUrl = `${origin}/pricing`
 

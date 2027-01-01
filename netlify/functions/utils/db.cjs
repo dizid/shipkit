@@ -60,14 +60,34 @@ async function countAiUsage({ userId, since }) {
   return rows[0].n
 }
 
-/** Record one answered AI call. */
-async function insertAiUsage({ userId, taskId, model, tokensInput, tokensOutput }) {
+/**
+ * Count one AI call before it is made (token numbers follow in setAiUsageTokens).
+ * @returns {Promise<string>} the row id
+ */
+async function insertAiUsage({ userId, taskId, model }) {
+  const sql = requireSql()
+  const rows = await sql.query(
+    `insert into ai_usage (user_id, app, task_id, model)
+     values ($1, $2, $3, $4)
+     returning id`,
+    [userId, APP, taskId ?? null, model ?? null]
+  )
+  return rows[0].id
+}
+
+/** Store the token numbers of an answered AI call. */
+async function setAiUsageTokens(id, { tokensInput, tokensOutput }) {
   const sql = requireSql()
   await sql.query(
-    `insert into ai_usage (user_id, app, task_id, model, tokens_input, tokens_output, cost_estimate)
-     values ($1, $2, $3, $4, $5, $6, 0)`,
-    [userId, APP, taskId ?? null, model ?? null, tokensInput ?? 0, tokensOutput ?? 0]
+    'update ai_usage set tokens_input = $2, tokens_output = $3 where id = $1 and app = $4',
+    [id, tokensInput ?? 0, tokensOutput ?? 0, APP]
   )
+}
+
+/** Take back a counted AI call that was refused or never answered. */
+async function removeAiUsage(id) {
+  const sql = requireSql()
+  await sql.query('delete from ai_usage where id = $1 and app = $2', [id, APP])
 }
 
 // ---- Subscriptions -------------------------------------------------------------
@@ -164,6 +184,8 @@ module.exports = {
   isConfigured,
   countAiUsage,
   insertAiUsage,
+  setAiUsageTokens,
+  removeAiUsage,
   getSubscription,
   upsertSubscription,
   SUBSCRIPTION_COLUMNS,
