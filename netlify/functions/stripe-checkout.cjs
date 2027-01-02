@@ -93,8 +93,9 @@ exports.handler = async (event) => {
 
     // Determine success/cancel URLs
     const origin = getCorsOrigin(event) // only our own hosts, never any Origin header
-    const successUrl = `${origin}/dashboard?checkout=success`
-    const cancelUrl = `${origin}/pricing`
+    // plan + session_id feed the GA4 purchase event (Stripe fills in the session id)
+    const successUrl = `${origin}/dashboard?checkout=success&plan=${config.tier}&session_id={CHECKOUT_SESSION_ID}`
+    const cancelUrl = `${origin}/pricing?plan=${config.tier}`
 
     // Build checkout session params
     const sessionParams = {

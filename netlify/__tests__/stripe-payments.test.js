@@ -196,8 +196,8 @@ describe('stripe-checkout', () => {
     const event = checkoutEvent({ body: { priceId: LAUNCHER_PRICE } })
     event.headers.origin = 'https://evil.example'
     expect((await checkout(event)).statusCode).toBe(200)
-    expect(stripeCalls.sessions[0].success_url).toBe('https://launchpilot.dizid.com/dashboard?checkout=success')
-    expect(stripeCalls.sessions[0].cancel_url).toBe('https://launchpilot.dizid.com/pricing')
+    expect(stripeCalls.sessions[0].success_url).toBe('https://launchpilot.dizid.com/dashboard?checkout=success&plan=launcher&session_id={CHECKOUT_SESSION_ID}')
+    expect(stripeCalls.sessions[0].cancel_url).toBe('https://launchpilot.dizid.com/pricing?plan=launcher')
   })
 
   it('rejects a missing or unknown price id with 400', async () => {
@@ -216,8 +216,8 @@ describe('stripe-checkout', () => {
       customer: 'cus_new',
       mode: 'payment',
       line_items: [{ price: LAUNCHER_PRICE, quantity: 1 }],
-      success_url: 'https://launchpilot.dizid.com/dashboard?checkout=success',
-      cancel_url: 'https://launchpilot.dizid.com/pricing',
+      success_url: 'https://launchpilot.dizid.com/dashboard?checkout=success&plan=launcher&session_id={CHECKOUT_SESSION_ID}',
+      cancel_url: 'https://launchpilot.dizid.com/pricing?plan=launcher',
       metadata: { supabase_user_id: USER.id, app: 'launchpilot', tier: 'launcher' },
       payment_intent_data: { metadata: { supabase_user_id: USER.id, app: 'launchpilot', tier: 'launcher' } }
     })
