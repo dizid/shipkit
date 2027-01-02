@@ -139,10 +139,10 @@ const rows = computed(() => weekRows(tracker.value, today.value))
 const canAsk = computed(() => hasNumbers(rows.value.filter((row) => !row.isFuture)))
 
 const saveMessage = computed(() => ({
-  idle: { text: 'Saved to your project as you type.', color: 'var(--cyberpunk-text-secondary)' },
+  idle: { text: 'Saved to your project as you go.', color: 'var(--cyberpunk-text-secondary)' },
   saving: { text: 'Saving…', color: 'var(--cyberpunk-text-secondary)' },
   saved: { text: 'Saved ✓', color: '#00ff88' },
-  failed: { text: "Couldn't save. Check your connection and change a number to try again.", color: '#ff4d8d' },
+  failed: { text: "Couldn't save. Check your connection, then edit a number to try again.", color: '#ff4d8d' },
   invalid: { text: 'Please use whole numbers, 0 or more.', color: '#ff4d8d' },
 })[saveState.value])
 
