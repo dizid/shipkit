@@ -44,6 +44,21 @@
         </div>
       </div>
 
+      <!-- First-week tracker (T-1306), Pro -->
+      <router-link
+        to="/dashboard/first-week"
+        class="block p-4 mb-3"
+        style="background: var(--cyberpunk-surface); border: 1px solid var(--cyberpunk-border-strong);"
+      >
+        <span class="block font-semibold text-sm" style="color: var(--cyberpunk-text);">
+          Track your first week →
+          <span class="badge" style="font-size: 0.6rem; color: #ff4d8d; border: 1px solid #ff4d8d;">PRO</span>
+        </span>
+        <span class="block text-xs mt-1" style="color: var(--cyberpunk-text-secondary);">
+          Visitors, signups and sales for 7 days, with a simple chart.
+        </span>
+      </router-link>
+
       <!-- Page check (T-1304) -->
       <router-link
         to="/dashboard/page-check"
