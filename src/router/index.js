@@ -8,6 +8,7 @@
  * - /onboarding         → Onboarding wizard (auth required, no project yet)
  * - /dashboard          → DashboardContainer (auth required, project required)
  * - /dashboard/task/:taskId → Task detail view (auth required, project required)
+ * - /dashboard/first-week → First-week tracker, Pro (auth + project required)
  * - /dashboard/settings → Project settings (auth required, project required)
  * - /:pathMatch(.*)     → redirect to /
  *
@@ -37,6 +38,7 @@ const ResetPassword = () => import('@/components/Auth/ResetPassword.vue')
 const OnboardingWizard = () => import('@/components/Onboarding/OnboardingWizard.vue')
 const DashboardContainer = () => import('@/components/Dashboard/DashboardContainer.vue')
 const TaskDetailView = () => import('@/components/Dashboard/TaskDetailView.vue')
+const FirstWeekTracker = () => import('@/components/FirstWeek/FirstWeekTracker.vue')
 const ProjectSettings = () => import('@/components/Settings/ProjectSettings.vue')
 
 // ─── Route definitions ───────────────────────────────────────────────────────
@@ -95,6 +97,12 @@ const routes = [
     component: TaskDetailView,
     meta: { requiresAuth: true, requiresProject: true },
     props: true
+  },
+  {
+    path: '/dashboard/first-week',
+    name: 'FirstWeek',
+    component: FirstWeekTracker,
+    meta: { requiresAuth: true, requiresProject: true }
   },
   {
     path: '/dashboard/settings',
