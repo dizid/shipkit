@@ -2,6 +2,7 @@
   <div class="pricing-page">
     <!-- Page hero -->
     <section class="pricing-page__hero">
+      <SelectedPlanBanner />
       <div class="pricing-page__hero-inner">
         <h1 class="pricing-page__title">
           Simple pricing.<br>
@@ -25,7 +26,6 @@
           Check the <router-link to="/#faq" class="pricing-page__faq-link">FAQ on the home page</router-link>
           or email us at
           <a href="mailto:marc@dizid.com" class="pricing-page__faq-link">marc@dizid.com</a>.
-          We reply within 24 hours.
         </p>
       </div>
     </section>
@@ -34,6 +34,8 @@
 
 <script setup>
 import PricingSection from '@/components/LandingPage/PricingSection.vue'
+import SelectedPlanBanner from '@/components/Pricing/SelectedPlanBanner.vue'
+import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { useAnalytics } from '@/composables/useAnalytics'
 import { useSeo } from '@/composables/useSeo'
 import { onMounted } from 'vue'
@@ -49,6 +51,8 @@ const { trackPricingView } = useAnalytics()
 onMounted(() => {
   // GA4: page_view with page_title: 'Pricing'
   trackPricingView()
+  // Know the current plan, so nobody is asked to pay for a plan they already have
+  useSubscriptionStore().fetchSubscription()
 })
 </script>
 

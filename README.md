@@ -16,8 +16,8 @@ Most devs can build a product but have no idea how to launch it. LaunchPilot giv
 
 ### Pricing
 - **Free**: Phase 1 (5 tasks) + 40 AI generations/month
-- **Launcher** ($29 one-time): All 32 tasks + templates + unlimited AI
-- **Pro** ($9/month): Launcher + monthly new strategies + priority support
+- **Launcher** ($29 one-time): All 32 tasks + templates + 400 AI generations a month
+- **Pro** ($9/month): Launcher + Phase 4 scaling tasks
 
 ## Tech Stack
 - Vue 3 + Vite + Tailwind CSS v4

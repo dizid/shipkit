@@ -199,7 +199,7 @@ Button: Start Free
 What's included:
 - Everything in Free
 - All 32 tasks across all 4 phases
-- Unlimited AI copy generations
+- 400 AI generations a month
 - Templates for every launch channel (PH, IH, HN, Twitter, email)
 - Opinionated tool picks with setup guides
 - Phase-by-phase unlock so you don't get overwhelmed
@@ -214,10 +214,7 @@ Reassurance copy: One-time payment. No subscription. No upsells. If LaunchPilot 
 **Pro — $9/month**
 
 What's additional on top of Launcher:
-- New launch strategies added monthly
-- Priority support (responses within 24 hours)
-- Private community access (async, low-noise)
-- Early access to new features and tasks
+- Phase 4: Scaling tasks
 
 Button: Get Pro
 

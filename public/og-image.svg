@@ -84,7 +84,7 @@
     text-anchor="middle"
     fill="#a8b5c6"
     letter-spacing="0.5"
-  >32 guided tasks  •  AI-powered copy  •  $29 one-time</text>
+  >33 guided tasks  •  AI-powered copy  •  $29 one-time</text>
 
   <!-- Bottom accent line -->
   <rect x="100" y="540" width="1000" height="2" fill="url(#cyanMagenta)" opacity="0.4"/>

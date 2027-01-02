@@ -36,8 +36,8 @@ All 33 tasks defined in `src/tasks/`:
 
 ## Pricing Tiers
 - **Free**: Phase 1 (Tasks 1-5) + limited AI advice
-- **Launcher** ($29 one-time): All 33 tasks + templates + unlimited AI
-- **Pro** ($9/month): Launcher + monthly new strategies + priority support
+- **Launcher** ($29 one-time): All 33 tasks + templates + 400 AI generations a month
+- **Pro** ($9/month): Launcher + Phase 4 scaling tasks
 
 ## Code Style
 - Variables/functions: camelCase
@@ -74,7 +74,7 @@ All 33 tasks defined in `src/tasks/`:
 ## Monetization Status
 Stripe is live: checkout, customer portal and webhook (`netlify/functions/stripe-*.cjs`). Launcher $29 one-time and Pro $9/month match Stripe (audit: `docs/stripe-audit-2026-12-31.md`). The webhook only acts on objects with `metadata.app = 'launchpilot'` (shared Stripe account).
 Tier gating: phase 4 (10 tasks) is Pro only, so Launcher unlocks 23 of 33, although the site says 33 (needs Marc).
-AI quota enforcement exists in claude-proxy (free: 40/mo, launcher: 400/mo, pro: 400/mo). Since T-0651 (2026-11-27) it lives in `netlify/functions/utils/aiQuota.cjs`: also a ceiling of 100 calls a UTC day for all users together (~$4.50 worst case), and it fails closed (count error or no DATABASE_URL = 503, no AI call). Test: `npx vitest run netlify/functions/utils/aiQuota.test.js`.
+AI quota enforcement exists in claude-proxy (free: 40/mo, launcher: 400/mo, pro: 400/mo). Since T-0651 (2026-11-27) it lives in `netlify/functions/utils/aiQuota.cjs`: also a ceiling of 100 calls a UTC day for all users together (~$4.50 worst case), and it fails closed (count error or no DATABASE_URL = 503, no AI call). Since T-1196 a call is counted BEFORE it is made (`reserveAiCall`) and uncounted when the AI gives no answer. Test: `npx vitest run netlify/functions/utils/aiQuota.test.js`.
 
 ## Deployment
 - GitHub repo: https://github.com/dizid/shipkit (repo name != brand name)

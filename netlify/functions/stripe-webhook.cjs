@@ -21,6 +21,27 @@ class UnrecoverableWebhookError extends Error {
 const isOurs = (stripeObject) => stripeObject.metadata?.app === 'launchpilot'
 
 /**
+ * Billing period of a subscription as ISO strings. Since Stripe API 2025-03-31
+ * the dates sit on the subscription item; older versions have them on top.
+ * A missing date is left out, so the stored value stays.
+ */
+function billingPeriod(subscription) {
+  const item = subscription.items?.data?.[0]
+  const start = item?.current_period_start ?? subscription.current_period_start
+  const end = item?.current_period_end ?? subscription.current_period_end
+  return {
+    ...(start && { current_period_start: new Date(start * 1000).toISOString() }),
+    ...(end && { current_period_end: new Date(end * 1000).toISOString() })
+  }
+}
+
+/** Status to store; Stripe marks a planned cancellation with either field. */
+function storedStatus(subscription) {
+  const cancelPlanned = subscription.cancel_at_period_end || subscription.cancel_at
+  return cancelPlanned ? 'cancelled' : subscription.status
+}
+
+/**
  * Upsert subscription record (one row per user for LaunchPilot).
  * Throws when the database is missing or fails, so the handler answers 500
  * and Stripe retries instead of losing a purchase.
@@ -65,7 +86,7 @@ async function handleCheckoutCompleted(session) {
     try {
       const sub = await stripe.subscriptions.retrieve(session.subscription)
       subscriptionData.stripe_price_id = sub.items.data[0]?.price?.id || null
-      subscriptionData.current_period_end = new Date(sub.current_period_end * 1000).toISOString()
+      Object.assign(subscriptionData, billingPeriod(sub))
     } catch (err) {
       console.warn('[stripe-webhook] Could not retrieve subscription details:', err.message)
     }
@@ -109,11 +130,10 @@ async function handleSubscriptionUpdated(subscription) {
   }
 
   await upsertSubscription(userId, {
-    status: subscription.cancel_at_period_end ? 'cancelled' : subscription.status === 'active' ? 'active' : subscription.status,
+    status: storedStatus(subscription),
     stripe_subscription_id: subscription.id,
     stripe_price_id: subscription.items.data[0]?.price?.id || null,
-    current_period_start: new Date(subscription.current_period_start * 1000).toISOString(),
-    current_period_end: new Date(subscription.current_period_end * 1000).toISOString(),
+    ...billingPeriod(subscription),
     cancelled_at: subscription.canceled_at ? new Date(subscription.canceled_at * 1000).toISOString() : null
   })
 
@@ -156,7 +176,8 @@ async function handleSubscriptionDeleted(subscription) {
  * Handle invoice.payment_failed
  */
 async function handlePaymentFailed(invoice) {
-  const subscriptionId = invoice.subscription
+  // Newer Stripe API versions name the subscription under parent
+  const subscriptionId = invoice.parent?.subscription_details?.subscription || invoice.subscription
   if (!subscriptionId) return
 
   const subscription = await stripe.subscriptions.retrieve(subscriptionId)

@@ -56,7 +56,7 @@
           <button
             v-if="currentQuestion > 0"
             class="btn-ghost"
-            @click="currentQuestion--"
+            @click="goTo(currentQuestion - 1)"
           >
             Previous
           </button>
@@ -66,7 +66,7 @@
             v-if="currentQuestion < questions.length - 1"
             class="btn-primary"
             :disabled="answers[currentQuestion] === null"
-            @click="currentQuestion++"
+            @click="goTo(currentQuestion + 1)"
           >
             Next
           </button>
@@ -146,7 +146,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onBeforeUnmount } from 'vue'
 import { useSeo } from '@/composables/useSeo'
 
 useSeo({
@@ -243,6 +243,8 @@ const answers = ref(Array(questions.length).fill(null))
 const showResults = ref(false)
 const animatedScore = ref(0)
 const justCopied = ref(false)
+let advanceTimer = null
+onBeforeUnmount(() => clearTimeout(advanceTimer))
 
 // ── Computed ──────────────────────────────────────────────────────────────────
 const progressPercent = computed(() =>
@@ -288,16 +290,24 @@ const gaps = computed(() => {
   return questions
     .map((q, i) => ({ ...q, answer: answers.value[i] }))
     .filter(q => q.answer !== 'yes')
-    .sort((a, b) => (a.answer === 'no' ? -1 : 1))
+    .sort((a, b) => Number(b.answer === 'no') - Number(a.answer === 'no'))
 })
 
 // ── Methods ───────────────────────────────────────────────────────────────────
 function selectAnswer(value) {
   answers.value[currentQuestion.value] = value
-  // Auto-advance after a short delay
-  if (currentQuestion.value < questions.length - 1) {
-    setTimeout(() => currentQuestion.value++, 300)
+  // Auto-advance after a short delay. Only one advance can be pending, so a
+  // double tap or a quick "Next" never skips a question or runs past the last one.
+  clearTimeout(advanceTimer)
+  const next = currentQuestion.value + 1
+  if (next < questions.length) {
+    advanceTimer = setTimeout(() => goTo(next), 300)
   }
+}
+
+function goTo(index) {
+  clearTimeout(advanceTimer)
+  currentQuestion.value = index
 }
 
 function calculateScore() {
