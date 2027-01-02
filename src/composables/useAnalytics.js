@@ -9,6 +9,7 @@
  * - cta_click       → location: (hero, navbar, final-cta, pricing-free, pricing-launcher, pricing-pro, pricing-continue)
  * - begin_checkout  → plan, value, currency, items (when stripe-checkout is called)
  * - purchase        → same + transaction_id = Stripe Checkout Session id (on the success return)
+ * - tool_use       → tool: (launch_post_generator)
  * - email_capture   → source: (hero)
  */
 import { PAID_PLANS } from '@/utils/plans'
@@ -36,6 +37,7 @@ export function useAnalytics() {
     trackBeginCheckout: (plan) => trackEvent('begin_checkout', planParams(plan)),
     trackPurchase: (plan, transactionId) => trackEvent('purchase', { transaction_id: transactionId, ...planParams(plan) }),
     trackPricingView: () => trackEvent('page_view', { page_title: 'Pricing' }),
+    trackToolUse: (tool) => trackEvent('tool_use', { tool }),
     trackCtaClick: (location) => trackEvent('cta_click', { location }),
     trackEmailCapture: (source) => trackEvent('email_capture', { source })
   }
