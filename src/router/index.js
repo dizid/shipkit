@@ -3,6 +3,7 @@
  *
  * Routes:
  * - /                   → LandingPage (public)
+ * - /launch-post-generator → Free launch post generator (public)
  * - /auth               → AuthForm (public)
  * - /reset-password     → ResetPassword (public)
  * - /onboarding         → Onboarding wizard (auth required, no project yet)
@@ -33,6 +34,7 @@ import { rememberPlanFromQuery, takePostAuthRoute, toPaidPlan } from '@/utils/pl
 const LandingPage = () => import('@/components/LandingPage.vue')
 const PricingPage = () => import('@/components/Pricing/PricingPage.vue')
 const ReadinessScore = () => import('@/components/ReadinessScore/ReadinessScore.vue')
+const LaunchPostGenerator = () => import('@/components/LaunchPosts/LaunchPostGenerator.vue')
 const AuthForm = () => import('@/components/Auth/AuthForm.vue')
 const ResetPassword = () => import('@/components/Auth/ResetPassword.vue')
 const OnboardingWizard = () => import('@/components/Onboarding/OnboardingWizard.vue')
@@ -61,6 +63,12 @@ const routes = [
     path: '/score',
     name: 'ReadinessScore',
     component: ReadinessScore,
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/launch-post-generator',
+    name: 'LaunchPostGenerator',
+    component: LaunchPostGenerator,
     meta: { requiresAuth: false }
   },
   {

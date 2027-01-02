@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Postbuild step (see package.json's "build" script): writes
- * dist/pricing/index.html and dist/score/index.html with real,
+ * a dist/<route>/index.html for each public page below with real,
  * route-specific title/description/OG/canonical, so crawlers that don't
  * execute JS see distinct content per page instead of index.html's generic
  * tags repeated everywhere. Both pages are fully static (no DB/auth
@@ -28,6 +28,11 @@ const PAGES = [
     path: '/score/',
     title: 'Launch Readiness Score | LaunchPilot',
     description: "Answer 8 quick questions about your app's marketing readiness and get a personalized gap report. Takes 60 seconds."
+  },
+  {
+    path: '/launch-post-generator/',
+    title: 'Free Launch Post Generator | LaunchPilot',
+    description: 'Free, no sign-up: ready-to-edit launch posts for X, Product Hunt, Hacker News, Reddit and LinkedIn from a few facts about your app.'
   }
 ]
 

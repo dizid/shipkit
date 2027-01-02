@@ -64,6 +64,7 @@ All 33 tasks defined in `src/tasks/`:
 - `/` - Landing page (public, 11 section components)
 - `/pricing` - Standalone pricing page (public)
 - `/score` - Launch readiness score (public)
+- `/launch-post-generator` - Free launch post templates, no AI (public, `src/utils/launchPosts.js`, T-1281)
 - `/auth` - Sign in / Sign up (public)
 - `/reset-password` - Password reset (public)
 - `/onboarding` - Project setup wizard (auth required)
