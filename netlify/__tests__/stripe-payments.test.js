@@ -196,8 +196,8 @@ describe('stripe-checkout', () => {
     const event = checkoutEvent({ body: { priceId: LAUNCHER_PRICE } })
     event.headers.origin = 'https://evil.example'
     expect((await checkout(event)).statusCode).toBe(200)
-    expect(stripeCalls.sessions[0].success_url).toBe('https://launchpilot.dizid.com/dashboard?checkout=success')
-    expect(stripeCalls.sessions[0].cancel_url).toBe('https://launchpilot.dizid.com/pricing')
+    expect(stripeCalls.sessions[0].success_url).toBe('https://launchpilot.dizid.com/dashboard?checkout=success&plan=launcher&session_id={CHECKOUT_SESSION_ID}')
+    expect(stripeCalls.sessions[0].cancel_url).toBe('https://launchpilot.dizid.com/pricing?plan=launcher')
   })
 
   it('rejects a missing or unknown price id with 400', async () => {
