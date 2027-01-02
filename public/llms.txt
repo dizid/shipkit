@@ -9,6 +9,7 @@ Canonical site: https://launchpilot.dizid.com/
 - [Home](https://launchpilot.dizid.com/): what LaunchPilot is, the 4 phases, FAQ
 - [Pricing](https://launchpilot.dizid.com/pricing/): Free, Launcher and Pro plans
 - [Launch readiness score](https://launchpilot.dizid.com/score/): 8 quick questions, free gap report on your app's marketing readiness
+- [Free launch post generator](https://launchpilot.dizid.com/launch-post-generator/): fill-in launch posts for X, Product Hunt, Hacker News, Reddit and LinkedIn, no sign-up
 
 ## Who makes it
 
