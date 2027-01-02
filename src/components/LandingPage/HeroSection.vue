@@ -1,29 +1,26 @@
 <template>
   <!-- Funnel: [Ad / organic] -> [/ hero] -> [email_capture] -> [/auth sign_up] -->
   <section class="hero">
-    <!-- Background glow orbs -->
-    <div class="hero__glow hero__glow--cyan" aria-hidden="true"></div>
-    <div class="hero__glow hero__glow--magenta" aria-hidden="true"></div>
-
+    <div class="hero__inner">
     <div class="hero__content">
       <!-- Eyebrow label -->
       <div class="hero__eyebrow">
-        <span class="badge badge-primary">For indie developers</span>
+        <span class="badge badge-primary">A friendly launch guide for indie developers</span>
       </div>
 
       <!-- Headline -->
       <h1 class="hero__headline">
-        Go from<br>
+        Go from
         <span class="hero__headline-gradient">shipped</span>
         to
-        <span class="hero__headline-gradient-alt">paid</span>.
+        <span class="hero__headline-gradient-alt">paid</span>,
+        one small step at a time.
       </h1>
 
       <!-- Subheadline -->
       <p class="hero__sub">
-        33 battle-tested tasks across 4 phases. From validating your idea
-        to landing your first 10 paying customers — with AI-generated copy,
-        templates, and a step-by-step playbook that actually ships.
+        You built something good. LaunchPilot helps people find it, with 33 clear
+        tasks, templates you can copy, and AI that writes the first draft.
       </p>
 
       <!-- CTA buttons -->
@@ -33,20 +30,20 @@
           class="btn-primary hero__btn-primary"
           @click="trackCtaClick('hero')"
         >
-          Start Your Launch Checklist — Free
+          Start your free checklist
         </router-link>
         <a
           href="#pricing"
           class="btn-ghost hero__btn-secondary"
           @click.prevent="scrollToPricing"
         >
-          See Pricing
+          See the prices
         </a>
       </div>
 
       <!-- Social proof -->
       <p class="hero__social-proof">
-        Free forever on Phase 1 &middot; No credit card required &middot; Set up in 2 minutes
+        First 5 tasks free, no card needed. After that $29 once or $9 a month.
       </p>
 
       <!-- Plain "what is this" answer for people and AI engines (GEO).
@@ -61,7 +58,7 @@
 
       <!-- Email capture -->
       <div class="hero__capture">
-        <p class="hero__capture-label">Or get launch tips by email:</p>
+        <p class="hero__capture-label">Just looking around? Get launch tips by email:</p>
         <form
           v-if="!submitted"
           class="hero__capture-form"
@@ -80,20 +77,23 @@
             class="btn-primary hero__capture-btn"
             :disabled="loading"
           >
-            {{ loading ? 'Saving...' : 'Notify Me' }}
+            {{ loading ? 'Saving...' : 'Send me tips' }}
           </button>
         </form>
         <p v-if="submitted" class="hero__capture-success">
-          You're on the list. We'll be in touch.
+          You're on the list. Talk soon!
         </p>
         <p v-if="captureError" class="hero__capture-error">{{ captureError }}</p>
       </div>
+    </div>
+    <HeroArt class="hero__art" />
     </div>
   </section>
 </template>
 
 <script setup>
 import { useEmailCapture } from '@/composables/useEmailCapture'
+import HeroArt from '@/components/LandingPage/art/HeroArt.vue'
 import { useAnalytics } from '@/composables/useAnalytics'
 
 const { trackCtaClick } = useAnalytics()
@@ -108,46 +108,53 @@ function scrollToPricing() {
 <style scoped>
 .hero {
   position: relative;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8rem 1.5rem 5rem;
+  padding: 7rem 1.5rem 4rem;
   overflow: hidden;
-  text-align: center;
 }
 
-/* Ambient glow blobs */
-.hero__glow {
-  position: absolute;
-  pointer-events: none;
-  filter: blur(80px);
-  opacity: 0.18;
-  animation: glow 4s ease-in-out infinite alternate;
+/* Text left, drawing right; the drawing goes below the text on small screens */
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  max-width: 1140px;
+  margin: 0 auto;
 }
 
-.hero__glow--cyan {
-  width: 600px;
-  height: 600px;
-  background: var(--cyberpunk-primary);
-  top: -100px;
-  left: -100px;
+.hero__art {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 0 auto;
 }
 
-.hero__glow--magenta {
-  width: 500px;
-  height: 500px;
-  background: var(--cyberpunk-accent);
-  bottom: -80px;
-  right: -80px;
-  animation-delay: 2s;
+@media (max-width: 900px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .hero__art {
+    max-width: 260px;
+  }
+}
+
+/* Phones: a small drawing above the headline, with the start button still in view */
+@media (min-width: 360px) and (max-width: 600px) {
+  .hero__inner {
+    gap: 0.75rem;
+  }
+
+  .hero__art {
+    order: -1;
+    max-width: 150px;
+    margin: 0;
+  }
 }
 
 .hero__content {
-  position: relative;
-  z-index: 1;
-  max-width: 780px;
-  margin: 0 auto;
+  min-width: 0;
 }
 
 .hero__eyebrow {
@@ -156,42 +163,33 @@ function scrollToPricing() {
 
 .hero__headline {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 8vw, 5.5rem);
-  font-weight: 900;
-  line-height: 1.05;
+  font-size: clamp(2rem, 4.6vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.15;
   margin-bottom: 1.5rem;
   color: var(--cyberpunk-text);
-  letter-spacing: -2px;
+  letter-spacing: -1px;
 }
 
 .hero__headline-gradient {
-  background: linear-gradient(135deg, var(--cyberpunk-primary), var(--cyberpunk-primary-light));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--cyberpunk-primary);
 }
 
 .hero__headline-gradient-alt {
-  background: linear-gradient(135deg, var(--cyberpunk-highlight), var(--cyberpunk-accent-light));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--cyberpunk-accent);
 }
 
 .hero__sub {
   font-size: clamp(1rem, 2.5vw, 1.2rem);
   color: var(--cyberpunk-text-secondary);
   line-height: 1.7;
-  margin-bottom: 2.5rem;
-  max-width: 620px;
-  margin-left: auto;
-  margin-right: auto;
+  margin-bottom: 1.75rem;
+  max-width: 560px;
 }
 
 .hero__actions {
   display: flex;
   gap: 1rem;
-  justify-content: center;
   flex-wrap: wrap;
   margin-bottom: 1.25rem;
 }
@@ -216,16 +214,16 @@ function scrollToPricing() {
 }
 
 .hero__social-proof {
-  color: var(--cyberpunk-text-tertiary);
-  font-size: 0.8rem;
-  letter-spacing: 0.3px;
-  margin-bottom: 3rem;
+  color: var(--cyberpunk-text-secondary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
 }
 
 /* Plain "what is this" paragraph */
 .hero__about {
-  max-width: 620px;
-  margin: 0 auto 2.5rem;
+  max-width: 560px;
+  margin: 0 0 1.75rem;
   font-size: 0.9rem;
   line-height: 1.6;
   color: var(--cyberpunk-text-tertiary);
@@ -237,24 +235,19 @@ function scrollToPricing() {
 }
 
 .hero__capture-label {
-  font-size: 0.8rem;
-  color: var(--cyberpunk-text-tertiary);
-  margin-bottom: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 0.9rem;
+  color: var(--cyberpunk-text-secondary);
+  margin-bottom: 0.625rem;
   font-family: var(--font-mono);
 }
 
 .hero__capture-form {
   display: flex;
-  gap: 0;
-  max-width: 420px;
-  margin: 0 auto;
+  max-width: 440px;
 }
 
 .hero__capture-input {
   flex: 1;
-  border-right: none;
   font-size: 0.9rem;
   padding: 0.75rem 1rem;
 }
@@ -267,7 +260,7 @@ function scrollToPricing() {
 }
 
 .hero__capture-success {
-  color: #00ff88;
+  color: var(--warm-success);
   font-size: 0.9rem;
   font-family: var(--font-mono);
 }
@@ -285,21 +278,13 @@ function scrollToPricing() {
   .hero__sub { min-height: 4lh; }
 }
 
-@media (max-width: 420px) {
-  .hero__sub { min-height: 5lh; }
-}
-
 @media (max-width: 480px) {
   .hero {
-    padding: 6rem 1rem 3rem;
+    padding: 5rem 1rem 3rem;
   }
 
   .hero__capture-form {
     flex-direction: column;
-  }
-
-  .hero__capture-input {
-    border-right: 2px solid var(--cyberpunk-border);
   }
 }
 </style>

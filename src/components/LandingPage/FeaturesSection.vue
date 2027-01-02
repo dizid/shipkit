@@ -3,9 +3,9 @@
     <div class="section__inner">
       <div class="section__header">
         <span class="badge badge-primary">How it works</span>
-        <h2 class="section__title">Everything you need.<br>Nothing you don't.</h2>
+        <h2 class="section__title">A helping hand,<br>not a marketing course.</h2>
         <p class="section__subtitle">
-          Built for devs who'd rather ship than study marketing textbooks.
+          Made for developers who'd rather build things than study marketing.
         </p>
       </div>
 
@@ -33,31 +33,31 @@
 <script setup>
 const features = [
   {
-    icon: '⚡',
-    title: 'AI-Powered Copy Generation',
+    icon: '✍️',
+    title: 'AI writes the first draft',
     accentColor: 'var(--cyberpunk-primary)',
     description:
-      'Tell LaunchPilot what your app does and it generates your positioning statement, hero copy, email sequences, and launch posts. No blank-page paralysis.',
+      'Tell LaunchPilot what your app does and it drafts your homepage text, emails and launch posts. You change what you like, and you never start from a blank page.',
     example:
-      '"Write my Product Hunt tagline" → LaunchPilot outputs 3 variants in 10 seconds, tailored to your target customer.'
+      'In the landing page task you describe your app in a few lines, and get 3 headlines to choose from.'
   },
   {
     icon: '📋',
-    title: 'Proven Task Sequences',
+    title: 'Tasks in a sensible order',
     accentColor: 'var(--cyberpunk-highlight)',
     description:
-      '33 tasks in the order that actually works. Pre-launch prep before the launch, retention before paid acquisition. No wasted effort on the wrong thing at the wrong time.',
+      '33 tasks, one after the other. First get ready, then launch, then look after your users, and only then think about paid ads.',
     example:
       'Task 13 (SEO Foundation) has you submit to 5 SaaS and developer tool directories, with suggestions like SaaSHub, AlternativeTo and G2.'
   },
   {
-    icon: '🔒',
-    title: 'Templates That Ship',
+    icon: '🧰',
+    title: 'Templates you can copy',
     accentColor: 'var(--cyberpunk-accent)',
     description:
-      'Every task comes with copy templates, checklists, and decision frameworks. Clone, edit, publish. No starting from scratch every time.',
+      'Every task comes with at least one template and clear steps. Copy it, change it, publish it.',
     example:
-      'Cold email template for reaching out to potential early adopters.'
+      'The landing page task, which is free, has 4 templates.'
   }
 ]
 </script>
@@ -118,7 +118,7 @@ const features = [
 
 .features__block:hover {
   border-color: var(--cyberpunk-border-strong);
-  box-shadow: 0 0 24px rgba(0, 217, 255, 0.08);
+  box-shadow: var(--warm-shadow);
 }
 
 .features__block-icon {
@@ -144,9 +144,7 @@ const features = [
 }
 
 .features__block-example {
-  background: var(--cyberpunk-dark);
-  border: 1px solid var(--cyberpunk-border);
-  border-left: 3px solid var(--cyberpunk-primary);
+  background: var(--cyberpunk-dark-secondary);
   padding: 0.75rem 1rem;
   font-size: 0.875rem;
   color: var(--cyberpunk-text-secondary);

@@ -1,28 +1,26 @@
 <template>
   <section class="final-cta">
-    <!-- Background glow -->
-    <div class="final-cta__glow" aria-hidden="true"></div>
-
     <div class="final-cta__content">
+      <SpotArt name="rocket" class="final-cta__art" />
       <h2 class="final-cta__headline">
-        Your app deserves customers.<br>
-        <span class="final-cta__headline-accent">Start the checklist today.</span>
+        You built something good.<br>
+        <span class="final-cta__headline-accent">Let's help people find it.</span>
       </h2>
       <p class="final-cta__sub">
-        Phase 1 is free. No credit card. No commitment.
-        Just you and a clear path to your first paying users.
+        Phase 1 is free and you don't need a card.
+        Start with one task and see how it feels.
       </p>
       <router-link
         to="/auth?signup=1"
         class="btn-primary final-cta__btn"
         @click="trackCtaClick('final-cta')"
       >
-        Get Started Free — Takes 2 Minutes
+        Start for free
       </router-link>
       <div class="final-cta__reassurance">
         <span>5 tasks, free forever</span>
         <span class="final-cta__dot" aria-hidden="true">&middot;</span>
-        <span>No credit card</span>
+        <span>No card needed</span>
         <span class="final-cta__dot" aria-hidden="true">&middot;</span>
         <span>30-day refund on paid plans</span>
       </div>
@@ -31,6 +29,7 @@
 </template>
 
 <script setup>
+import SpotArt from '@/components/LandingPage/art/SpotArt.vue'
 import { useAnalytics } from '@/composables/useAnalytics'
 
 const { trackCtaClick } = useAnalytics()
@@ -39,18 +38,17 @@ const { trackCtaClick } = useAnalytics()
 <style scoped>
 .final-cta {
   position: relative;
-  padding: 8rem 1.5rem;
+  padding: 5rem 1.5rem;
   text-align: center;
   overflow: hidden;
   background: var(--cyberpunk-dark);
   border-top: 1px solid var(--cyberpunk-border);
 }
 
-.final-cta__glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0, 217, 255, 0.07) 0%, transparent 70%);
+.final-cta__art {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 1.5rem;
 }
 
 .final-cta__content {
@@ -62,8 +60,8 @@ const { trackCtaClick } = useAnalytics()
 
 .final-cta__headline {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  font-weight: 900;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
   line-height: 1.15;
   color: var(--cyberpunk-text);
   margin-bottom: 1.25rem;
@@ -72,7 +70,6 @@ const { trackCtaClick } = useAnalytics()
 
 .final-cta__headline-accent {
   color: var(--cyberpunk-primary);
-  text-shadow: 0 0 20px rgba(0, 217, 255, 0.4);
 }
 
 .final-cta__sub {
@@ -94,7 +91,7 @@ const { trackCtaClick } = useAnalytics()
 }
 
 .final-cta__btn:hover {
-  box-shadow: 0 0 32px rgba(0, 217, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(185, 60, 10, 0.25);
 }
 
 .final-cta__reassurance {
@@ -103,7 +100,7 @@ const { trackCtaClick } = useAnalytics()
   justify-content: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--cyberpunk-text-tertiary);
 }
 

@@ -2,10 +2,10 @@
   <section id="problems" class="problems section">
     <div class="section__inner">
       <div class="section__header">
-        <span class="badge badge-accent">The reality</span>
+        <span class="badge badge-accent">Sounds familiar?</span>
         <h2 class="section__title">You built the thing.<br>Now what?</h2>
         <p class="section__subtitle">
-          Most indie devs ship great software and then stall out on everything that comes after the code.
+          Building it was the part you know. Telling people about it is a different job, and it's normal to get stuck there.
         </p>
       </div>
 
@@ -24,21 +24,21 @@
 const problems = [
   {
     icon: '🗺️',
-    title: 'No map for what to do after launch',
+    title: 'No map for what comes next',
     description:
-      'You finished the app but have no system for distribution, positioning, or turning traffic into paying customers. Every week you wing it.'
+      'The app is done, but what do you do on Monday? Without a plan, every week starts with guessing.'
   },
   {
     icon: '⏳',
-    title: 'Marketing eats all the time you need to build',
+    title: 'Marketing eats your building time',
     description:
-      'Writing copy, setting up analytics, posting to directories — it\'s a second full-time job. You didn\'t sign up to be a marketer.'
+      'Writing copy, setting up analytics, posting to directories: it can feel like a second job you never applied for.'
   },
   {
     icon: '🎯',
-    title: 'You don\'t know which moves actually matter',
+    title: 'So much advice, no order',
     description:
-      'There\'s infinite advice online and none of it is in the right order. You end up optimizing the wrong things at the wrong stage.'
+      'There\'s endless advice online, but it rarely tells you what to do first. That makes it hard to start.'
   }
 ]
 </script>
@@ -91,7 +91,7 @@ const problems = [
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  border-left: 3px solid var(--cyberpunk-accent);
+  border-top: 5px solid #f0b3c9;
 }
 
 .problems__icon {

@@ -8,7 +8,7 @@
 
       <!-- Email capture -->
       <div class="footer__capture">
-        <p class="footer__capture-label">Get launch tips in your inbox:</p>
+        <p class="footer__capture-label">Launch tips in your inbox:</p>
         <form
           v-if="!submitted"
           class="footer__capture-form"
@@ -30,7 +30,7 @@
             {{ loading ? '...' : 'Subscribe' }}
           </button>
         </form>
-        <p v-if="submitted" class="footer__capture-success">Subscribed!</p>
+        <p v-if="submitted" class="footer__capture-success">You're on the list. Talk soon!</p>
         <p v-if="error" class="footer__capture-error">{{ error }}</p>
       </div>
 
@@ -121,12 +121,10 @@ const currentYear = new Date().getFullYear()
 
 .footer__capture-form {
   display: flex;
-  gap: 0;
 }
 
 .footer__capture-input {
   flex: 1;
-  border-right: none;
   font-size: 0.85rem;
   padding: 0.625rem 0.875rem;
 }
@@ -139,7 +137,7 @@ const currentYear = new Date().getFullYear()
 }
 
 .footer__capture-success {
-  color: #00ff88;
+  color: var(--warm-success);
   font-size: 0.85rem;
   font-family: var(--font-mono);
 }
@@ -177,10 +175,6 @@ const currentYear = new Date().getFullYear()
 @media (max-width: 480px) {
   .footer__capture-form {
     flex-direction: column;
-  }
-
-  .footer__capture-input {
-    border-right: 2px solid var(--cyberpunk-border);
   }
 }
 </style>

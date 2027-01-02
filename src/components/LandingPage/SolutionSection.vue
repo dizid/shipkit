@@ -2,10 +2,10 @@
   <section id="solution" class="solution section">
     <div class="section__inner">
       <div class="section__header">
-        <span class="badge badge-primary">The system</span>
-        <h2 class="section__title">4 phases. 33 tasks.<br>One clear path to customers.</h2>
+        <span class="badge badge-primary">The plan</span>
+        <h2 class="section__title">4 phases. 33 tasks.<br>One thing at a time.</h2>
         <p class="section__subtitle">
-          LaunchPilot gives you the exact playbook in the right order, with AI doing the heavy lifting on copy and templates.
+          Every task has clear steps and a template. AI writes the first draft, and you make it sound like you.
         </p>
       </div>
 
@@ -17,11 +17,11 @@
           :class="`solution__card--${phase.tier}`"
         >
           <div class="solution__card-header">
-            <span class="solution__phase-num">{{ phase.number.toString().padStart(2, '0') }}</span>
+            <SpotArt :name="phase.art" class="solution__art" />
             <span class="badge" :class="tierBadgeClass(phase.tier)">{{ tierLabel(phase.tier) }}</span>
           </div>
           <h3 class="solution__card-title">{{ phase.label }}</h3>
-          <p class="solution__task-count">{{ phase.taskCount }} tasks</p>
+          <p class="solution__task-count">Phase {{ phase.number }} · {{ phase.taskCount }} tasks</p>
           <ul class="solution__bullets">
             <li v-for="bullet in phase.bullets" :key="bullet">{{ bullet }}</li>
           </ul>
@@ -33,32 +33,35 @@
 
 <script setup>
 import { phases as rawPhases } from '@/tasks/index.js'
+import SpotArt from '@/components/LandingPage/art/SpotArt.vue'
 
 // Augment with bullet descriptions per phase
 const phaseBullets = {
   1: [
-    'Validate your idea before building',
-    'Write positioning that actually converts',
-    'Set up the foundation (domain, analytics, landing page)'
+    'A landing page that explains your app',
+    'A place to collect email addresses',
+    'Launch posts, analytics and feedback ready to go'
   ],
   2: [
-    'Submit to launch directories',
-    'Generate first-week traffic via Product Hunt and communities',
-    'Capture leads and convert early adopters'
+    'A calm plan for launch day',
+    'Messages for communities and newsletters',
+    'Pricing, onboarding and launch week emails'
   ],
   3: [
-    'Build email sequences that sell for you',
-    'Drive SEO, AI visibility and content distribution',
-    'Turn signups into paying customers with proven outreach'
+    'Get found with SEO, content and AI visibility',
+    'Talk to your users and learn what they need',
+    'Ask for testimonials, referrals and partnerships'
   ],
   4: [
-    'Set up referral and affiliate programs',
-    'Optimize LTV with upgrade and retention flows',
-    'Build systems for sustainable growth'
+    'Try ads, affiliates and friendly outreach',
+    'Improve your pricing and automate your emails',
+    'Build a community and routines that last'
   ]
 }
 
-const phases = rawPhases.map(p => ({ ...p, bullets: phaseBullets[p.number] }))
+const phaseArt = { 1: 'sprout', 2: 'rocket', 3: 'people', 4: 'tree' }
+
+const phases = rawPhases.map(p => ({ ...p, bullets: phaseBullets[p.number], art: phaseArt[p.number] }))
 
 function tierBadgeClass(tier) {
   return {
@@ -129,17 +132,17 @@ function tierLabel(tier) {
   position: relative;
 }
 
-/* Left border accent per tier */
+/* Top border colour per tier */
 .solution__card--free {
-  border-left: 3px solid var(--cyberpunk-primary);
+  border-top: 5px solid #f3b88e;
 }
 
 .solution__card--launcher {
-  border-left: 3px solid var(--cyberpunk-highlight);
+  border-top: 5px solid #f2cf72;
 }
 
 .solution__card--pro {
-  border-left: 3px solid var(--cyberpunk-accent);
+  border-top: 5px solid #f0b3c9;
 }
 
 .solution__card-header {
@@ -148,12 +151,9 @@ function tierLabel(tier) {
   justify-content: space-between;
 }
 
-.solution__phase-num {
-  font-family: var(--font-mono);
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--cyberpunk-border-strong);
-  line-height: 1;
+.solution__art {
+  width: 72px;
+  height: 72px;
 }
 
 .solution__card-title {
@@ -166,10 +166,8 @@ function tierLabel(tier) {
 
 .solution__task-count {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   color: var(--cyberpunk-text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .solution__bullets {

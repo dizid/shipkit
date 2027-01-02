@@ -1,0 +1,118 @@
+/* Warm "liever maken" theme (T-1268), only for the landing page and /pricing.
+   The sections read the --cyberpunk-* variables, so overriding them on .warm
+   recolours both pages without touching the dark app screens. */
+.warm {
+  --cyberpunk-primary: #b93c0a;
+  --cyberpunk-primary-dark: #8f2f08;
+  --cyberpunk-primary-light: #9f3407;
+  --cyberpunk-accent: #b0185a;
+  --cyberpunk-accent-dark: #8c1247;
+  --cyberpunk-accent-light: #98124c;
+  --cyberpunk-highlight: #8a4b08;
+  --cyberpunk-highlight-dark: #6f3c06;
+  --cyberpunk-highlight-light: #8a4b08;
+  --cyberpunk-dark: #fff8ee;
+  --cyberpunk-dark-secondary: #fdf0df;
+  --cyberpunk-surface: #fffdf9;
+  --cyberpunk-surface-light: #ffffff;
+  --cyberpunk-text: #3a261d;
+  --cyberpunk-text-secondary: #5e473a;
+  --cyberpunk-text-tertiary: #725b4b;
+  --cyberpunk-border: #f0dcc3;
+  --cyberpunk-border-strong: #dcbd98;
+  --warm-success: #036049;
+  --warm-sun: #fbbf24;
+  --warm-shadow: 0 10px 30px rgba(138, 75, 8, 0.1);
+  /* Labels in the body font: friendlier than the terminal look */
+  --font-mono: var(--font-body);
+
+  background: var(--cyberpunk-dark);
+  color: var(--cyberpunk-text);
+}
+
+/* Overscroll and scrollbar area around the page */
+html:has(.warm),
+body:has(.warm) {
+  background: #fff8ee;
+  color-scheme: light;
+}
+
+.warm ::selection {
+  background: #fcd9a8;
+  color: #3a261d;
+}
+
+/* Round corners. main.css squares everything with !important, so this needs it too. */
+.warm .card,
+.warm .features__block,
+.warm .pricing__card,
+.warm .pay-steps,
+.warm .selected-plan {
+  border-radius: 20px !important;
+}
+
+.warm .btn-primary,
+.warm .btn-ghost,
+.warm .pricing__cta,
+.warm .pricing__current-badge,
+.warm .pricing__note-badge,
+.warm .badge {
+  border-radius: 999px !important;
+}
+
+.warm input,
+.warm .features__block-example,
+.warm .comparison__col-badge {
+  border-radius: 12px !important;
+}
+
+/* Buttons and cards: soft shadow instead of a neon glow */
+.warm .btn-primary:hover:not(:disabled),
+.warm .btn-ghost:hover:not(:disabled) {
+  box-shadow: 0 6px 18px rgba(185, 60, 10, 0.25);
+}
+
+.warm .btn-ghost:hover:not(:disabled) {
+  background: #fdf0df;
+}
+
+.warm .card:hover {
+  box-shadow: var(--warm-shadow);
+}
+
+.warm button:focus-visible,
+.warm input:focus-visible,
+.warm a:focus-visible {
+  outline: 3px solid #b93c0a;
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.warm .badge {
+  padding: 0.35rem 0.9rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.warm .badge-primary { background: #fde3cf; border-color: #f3b88e; }
+.warm .badge-accent { background: #fce4ec; border-color: #f0b3c9; }
+.warm .badge-highlight { background: #feeec2; border-color: #f2cf72; }
+
+/* Email forms: field and button side by side with a gap, stacked on phones */
+.warm form { gap: 0.625rem; }
+
+.warm input {
+  border: 2px solid #b08a68;
+  background: #ffffff;
+}
+
+.warm input:focus {
+  border-color: #b93c0a;
+  box-shadow: none;
+}
+
+/* No single word left alone on the last line of a heading */
+.warm h1,
+.warm h2 {
+  text-wrap: balance;
+}

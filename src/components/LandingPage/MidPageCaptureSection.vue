@@ -1,13 +1,13 @@
 <template>
   <section class="mid-capture">
     <div class="mid-capture__inner">
-      <p class="mid-capture__label">Get launch updates</p>
+      <p class="mid-capture__label">Launch tips by email</p>
       <h2 class="mid-capture__headline">
-        Not ready to start? <span class="mid-capture__accent">Stay in the loop.</span>
+        Not ready yet? <span class="mid-capture__accent">That's fine.</span>
       </h2>
       <p class="mid-capture__sub">
-        Join the mailing list for launch tips, new tasks, and indie dev strategies.
-        No spam. Unsubscribe anytime.
+        Join the mailing list for launch tips and news about new tasks.
+        No spam, and you can unsubscribe anytime.
       </p>
       <form
         v-if="!submitted"
@@ -31,7 +31,7 @@
         </button>
       </form>
       <p v-if="submitted" class="mid-capture__success">
-        You're on the list. We'll be in touch.
+        You're on the list. Talk soon!
       </p>
       <p v-if="error" class="mid-capture__error">{{ error }}</p>
     </div>
@@ -59,10 +59,9 @@ const { email, submitted, loading, error, captureEmail } = useEmailCapture('mid-
 }
 
 .mid-capture__label {
-  font-size: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--cyberpunk-primary);
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
   font-family: var(--font-mono);
   margin-bottom: 1rem;
 }
@@ -89,14 +88,12 @@ const { email, submitted, loading, error, captureEmail } = useEmailCapture('mid-
 
 .mid-capture__form {
   display: flex;
-  gap: 0;
   max-width: 420px;
   margin: 0 auto;
 }
 
 .mid-capture__input {
   flex: 1;
-  border-right: none;
   font-size: 0.9rem;
   padding: 0.75rem 1rem;
 }
@@ -109,7 +106,7 @@ const { email, submitted, loading, error, captureEmail } = useEmailCapture('mid-
 }
 
 .mid-capture__success {
-  color: #00ff88;
+  color: var(--warm-success);
   font-size: 0.9rem;
   font-family: var(--font-mono);
 }
@@ -127,10 +124,6 @@ const { email, submitted, loading, error, captureEmail } = useEmailCapture('mid-
 
   .mid-capture__form {
     flex-direction: column;
-  }
-
-  .mid-capture__input {
-    border-right: 2px solid var(--cyberpunk-border);
   }
 }
 </style>

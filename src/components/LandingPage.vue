@@ -1,5 +1,5 @@
 <template>
-  <div class="landing-page">
+  <div class="landing-page warm">
     <NavBar />
     <HeroSection />
     <ProblemSection />
@@ -15,6 +15,8 @@
 </template>
 
 <script setup>
+import { useHead } from '@unhead/vue'
+import '@/components/LandingPage/warm.css'
 import NavBar from '@/components/LandingPage/NavBar.vue'
 import HeroSection from '@/components/LandingPage/HeroSection.vue'
 import ProblemSection from '@/components/LandingPage/ProblemSection.vue'
@@ -26,6 +28,9 @@ import ComparisonSection from '@/components/LandingPage/ComparisonSection.vue'
 import FaqSection from '@/components/LandingPage/FaqSection.vue'
 import FinalCtaSection from '@/components/LandingPage/FinalCtaSection.vue'
 import FooterSection from '@/components/LandingPage/FooterSection.vue'
+
+// Phone browser bar in the page colour
+useHead({ meta: [{ name: 'theme-color', content: '#fff8ee' }] })
 </script>
 
 <style scoped>
