@@ -36,6 +36,7 @@
 
       <nav class="footer__links" aria-label="Footer navigation">
         <router-link to="/pricing" class="footer__link">Pricing</router-link>
+        <router-link to="/launch-post-generator" class="footer__link">Free launch post generator</router-link>
         <!-- Static guide pages (public/guides): plain links so the browser loads the file, not the SPA -->
         <a href="/guides/launch-checklist-for-indie-developers/" class="footer__link">Launch checklist</a>
         <a href="/guides/what-to-do-after-you-ship-your-app/" class="footer__link">After you ship</a>

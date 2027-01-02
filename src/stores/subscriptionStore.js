@@ -16,6 +16,8 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { supabase, getAuthHeaders } from '@/utils/supabase'
 import { useAuthStore } from '@/stores/authStore'
+import { useAnalytics } from '@/composables/useAnalytics'
+import { planForPriceId } from '@/utils/plans'
 
 const TIER_ORDER = { free: 0, launcher: 1, pro: 2 }
 const TIER_LIMITS = { free: 40, launcher: 400, pro: 400 }
@@ -132,6 +134,9 @@ export const useSubscriptionStore = defineStore('subscription', () => {
     try {
       isLoading.value = true
       error.value = null
+
+      const plan = planForPriceId(priceId)
+      if (plan) useAnalytics().trackBeginCheckout(plan)
 
       const headers = await getAuthHeaders()
       const response = await fetch('/.netlify/functions/stripe-checkout', {

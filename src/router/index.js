@@ -3,11 +3,14 @@
  *
  * Routes:
  * - /                   → LandingPage (public)
+ * - /launch-post-generator → Free launch post generator (public)
  * - /auth               → AuthForm (public)
  * - /reset-password     → ResetPassword (public)
  * - /onboarding         → Onboarding wizard (auth required, no project yet)
  * - /dashboard          → DashboardContainer (auth required, project required)
  * - /dashboard/task/:taskId → Task detail view (auth required, project required)
+ * - /dashboard/first-week → First-week tracker, Pro (auth + project required)
+ * - /dashboard/page-check → What is missing on your landing page (auth + project required)
  * - /dashboard/settings → Project settings (auth required, project required)
  * - /:pathMatch(.*)     → redirect to /
  *
@@ -16,24 +19,30 @@
  * - Unauthenticated users hitting a protected route → /auth
  * - Authenticated users without a project → /onboarding
  * - Authenticated users with a project can access dashboard routes
- * - Authenticated users hitting /auth or / → /dashboard
+ * - Authenticated users hitting /auth or / → /dashboard, or /pricing?plan=... if they
+ *   picked a paid plan before logging in
  * - Authenticated users without a project hitting /dashboard → /onboarding
  */
 
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useProjectStore } from '@/stores/projectStore'
+import { useAnalytics } from '@/composables/useAnalytics'
+import { rememberPlanFromQuery, takePostAuthRoute, toPaidPlan } from '@/utils/plans'
 
 // ─── Route components ─────────────────────────────────────────────────────────
 
 const LandingPage = () => import('@/components/LandingPage.vue')
 const PricingPage = () => import('@/components/Pricing/PricingPage.vue')
 const ReadinessScore = () => import('@/components/ReadinessScore/ReadinessScore.vue')
+const LaunchPostGenerator = () => import('@/components/LaunchPosts/LaunchPostGenerator.vue')
 const AuthForm = () => import('@/components/Auth/AuthForm.vue')
 const ResetPassword = () => import('@/components/Auth/ResetPassword.vue')
 const OnboardingWizard = () => import('@/components/Onboarding/OnboardingWizard.vue')
 const DashboardContainer = () => import('@/components/Dashboard/DashboardContainer.vue')
 const TaskDetailView = () => import('@/components/Dashboard/TaskDetailView.vue')
+const FirstWeekTracker = () => import('@/components/FirstWeek/FirstWeekTracker.vue')
+const PageCheck = () => import('@/components/PageCheck/PageCheck.vue')
 const ProjectSettings = () => import('@/components/Settings/ProjectSettings.vue')
 
 // ─── Route definitions ───────────────────────────────────────────────────────
@@ -56,6 +65,12 @@ const routes = [
     path: '/score',
     name: 'ReadinessScore',
     component: ReadinessScore,
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/launch-post-generator',
+    name: 'LaunchPostGenerator',
+    component: LaunchPostGenerator,
     meta: { requiresAuth: false }
   },
   {
@@ -92,6 +107,18 @@ const routes = [
     component: TaskDetailView,
     meta: { requiresAuth: true, requiresProject: true },
     props: true
+  },
+  {
+    path: '/dashboard/first-week',
+    name: 'FirstWeek',
+    component: FirstWeekTracker,
+    meta: { requiresAuth: true, requiresProject: true }
+  },
+  {
+    path: '/dashboard/page-check',
+    name: 'PageCheck',
+    component: PageCheck,
+    meta: { requiresAuth: true, requiresProject: true }
   },
   {
     path: '/dashboard/settings',
@@ -156,8 +183,23 @@ async function ensureProjectsLoaded(projectStore) {
   await projectStore.fetchProjects()
 }
 
+/**
+ * GA4 purchase on the return from Stripe Checkout (success_url in stripe-checkout.cjs).
+ * Tracked here and not in the dashboard: a new buyer has no project yet, so the
+ * guard sends them to /onboarding and the dashboard never sees the query.
+ */
+function trackCheckoutReturn({ checkout, plan, session_id: sessionId }) {
+  const paidPlan = toPaidPlan(plan)
+  if (checkout === 'success' && paidPlan && String(sessionId).startsWith('cs_')) {
+    useAnalytics().trackPurchase(paidPlan, sessionId)
+  }
+}
+
 router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
+
+  if (to.name === 'Dashboard') trackCheckoutReturn(to.query)
+  if (to.name === 'Auth') rememberPlanFromQuery(to.query)
 
   // Wait for auth to initialize — prevents race condition on hard page load
   await waitForAuth(authStore)
@@ -170,9 +212,9 @@ router.beforeEach(async (to, from, next) => {
     return
   }
 
-  // Authenticated user hitting public auth pages or landing → dashboard
+  // Authenticated user hitting public auth pages or landing → dashboard (or the plan they picked)
   if ((to.name === 'Auth' || to.name === 'Home') && isAuthenticated) {
-    next({ name: 'Dashboard' })
+    next(takePostAuthRoute(to.name === 'Auth' ? to.query : {}))
     return
   }
 

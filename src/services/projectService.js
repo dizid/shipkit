@@ -150,7 +150,7 @@ export async function deleteProject(projectId) {
  * @param {string} key - Data key (e.g. 'settings', 'tasks')
  * @returns {Promise<any>} The stored value or null
  */
-async function getProjectData(projectId, key) {
+export async function getProjectData(projectId, key) {
   const { data, error } = await supabase
     .from('project_data')
     .select('value')
@@ -172,7 +172,7 @@ async function getProjectData(projectId, key) {
  * @param {string} key - Data key
  * @param {any} value - JSON-serializable value
  */
-async function saveProjectDataKey(projectId, key, value) {
+export async function saveProjectDataKey(projectId, key, value) {
   const { error } = await supabase
     .from('project_data')
     .upsert({

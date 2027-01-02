@@ -87,7 +87,33 @@ async function setAiUsageTokens(id, { tokensInput, tokensOutput }) {
 /** Take back a counted AI call that was refused or never answered. */
 async function removeAiUsage(id) {
   const sql = requireSql()
-  await sql.query('delete from ai_usage where id = $1 and app = $2', [id, APP])
+  await sql.query('delete from ai_usage where id = $1 and app in ($2, $3)', [id, APP, `${APP}-pagecheck`])
+}
+
+// ---- Page checks (T-1304) -------------------------------------------------------
+// Counted in ai_usage under their own app name: no new table, and the AI quota
+// (app = 'launchpilot') never sees them.
+
+const PAGE_CHECK_APP = `${APP}-pagecheck`
+
+/** Count one page check. @returns {Promise<string>} the row id (removeAiUsage takes it back) */
+async function insertPageCheck(userId) {
+  const sql = requireSql()
+  const rows = await sql.query(
+    "insert into ai_usage (user_id, app, task_id) values ($1, $2, 'page-check') returning id",
+    [userId, PAGE_CHECK_APP]
+  )
+  return rows[0].id
+}
+
+/** This user's page checks since a moment. */
+async function countPageChecks(userId, since) {
+  const sql = requireSql()
+  const rows = await sql.query(
+    'select count(*)::int as n from ai_usage where app = $1 and user_id = $2 and created_at >= $3',
+    [PAGE_CHECK_APP, userId, since.toISOString()]
+  )
+  return rows[0].n
 }
 
 // ---- Subscriptions -------------------------------------------------------------
@@ -186,6 +212,8 @@ module.exports = {
   insertAiUsage,
   setAiUsageTokens,
   removeAiUsage,
+  insertPageCheck,
+  countPageChecks,
   getSubscription,
   upsertSubscription,
   SUBSCRIPTION_COLUMNS,
