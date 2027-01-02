@@ -36,7 +36,11 @@ class FakeStripe {
     this.subscriptions = {
       retrieve: async (id) => {
         stripeCalls.subscriptions.push(id)
-        return { id, current_period_end: 1_900_000_000, items: { data: [{ price: { id: PRO_PRICE } }] }, metadata: {} }
+        return {
+          id,
+          items: { data: [{ price: { id: PRO_PRICE }, current_period_end: 1_900_000_000 }] },
+          metadata: { supabase_user_id: USER.id, app: 'launchpilot' }
+        }
       }
     }
     this.webhooks = {
@@ -316,6 +320,76 @@ describe('stripe-webhook', () => {
       tier: 'pro', purchase_type: 'subscription', stripe_subscription_id: 'sub_1', stripe_price_id: PRO_PRICE,
       current_period_end: new Date(1_900_000_000 * 1000).toISOString()
     })
+  })
+
+  // Shapes of Stripe API 2025-03-31 and later (the live account's version is
+  // 2025-10-29.clover): period dates sit on the subscription item, and an
+  // invoice names its subscription under parent.subscription_details.
+  function subscriptionEvent(type, overrides = {}) {
+    return {
+      type,
+      id: 'evt_sub',
+      data: {
+        object: {
+          id: 'sub_1',
+          status: 'active',
+          cancel_at_period_end: false,
+          cancel_at: null,
+          canceled_at: null,
+          metadata: { supabase_user_id: USER.id, app: 'launchpilot', tier: 'pro' },
+          items: { data: [{ price: { id: PRO_PRICE }, current_period_start: 1_897_400_000, current_period_end: 1_900_000_000 }] },
+          ...overrides
+        }
+      }
+    }
+  }
+
+  it('Pro renewal: stores the new period dates from the subscription item', async () => {
+    db.subscriptions.push({ user_id: USER.id, app: 'launchpilot', tier: 'pro', status: 'active' })
+    webhookEvent = subscriptionEvent('customer.subscription.updated')
+    expect((await webhook(webhookRequest())).statusCode).toBe(200)
+    expect(db.subscriptions[0]).toMatchObject({
+      tier: 'pro',
+      status: 'active',
+      current_period_start: new Date(1_897_400_000 * 1000).toISOString(),
+      current_period_end: new Date(1_900_000_000 * 1000).toISOString()
+    })
+  })
+
+  it('still reads the period dates of the older Stripe shape', async () => {
+    webhookEvent = subscriptionEvent('customer.subscription.updated', {
+      current_period_start: 1_800_000_000, current_period_end: 1_802_600_000, items: { data: [{ price: { id: PRO_PRICE } }] }
+    })
+    expect((await webhook(webhookRequest())).statusCode).toBe(200)
+    expect(db.subscriptions[0].current_period_end).toBe(new Date(1_802_600_000 * 1000).toISOString())
+  })
+
+  it('Pro cancelled in the customer portal: marked cancelled, tier kept until the period ends', async () => {
+    db.subscriptions.push({ user_id: USER.id, app: 'launchpilot', tier: 'pro', status: 'active' })
+    for (const cancel of [{ cancel_at_period_end: true }, { cancel_at: 1_900_000_000 }]) {
+      db.subscriptions[0].status = 'active'
+      webhookEvent = subscriptionEvent('customer.subscription.updated', { ...cancel, canceled_at: 1_898_000_000 })
+      expect((await webhook(webhookRequest())).statusCode).toBe(200)
+      expect(db.subscriptions[0]).toMatchObject({ tier: 'pro', status: 'cancelled' })
+    }
+  })
+
+  it('failed renewal payment: the subscription becomes past_due', async () => {
+    db.subscriptions.push({ user_id: USER.id, app: 'launchpilot', tier: 'pro', status: 'active' })
+    webhookEvent = {
+      type: 'invoice.payment_failed',
+      id: 'evt_inv',
+      data: { object: { id: 'in_1', parent: { subscription_details: { subscription: 'sub_1' } } } }
+    }
+    expect((await webhook(webhookRequest())).statusCode).toBe(200)
+    expect(db.subscriptions[0].status).toBe('past_due')
+  })
+
+  it('subscription ended: back to free', async () => {
+    db.subscriptions.push({ user_id: USER.id, app: 'launchpilot', tier: 'pro', status: 'active' })
+    webhookEvent = subscriptionEvent('customer.subscription.deleted')
+    expect((await webhook(webhookRequest())).statusCode).toBe(200)
+    expect(db.subscriptions[0]).toMatchObject({ tier: 'free', status: 'expired' })
   })
 
   it('another app\'s checkout on the shared Stripe account is acknowledged (200) and ignored', async () => {
