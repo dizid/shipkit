@@ -102,9 +102,14 @@
   status = 200
 
 # Security headers
+# Content-Security-Policy (T-1196): the sha256 is the inline Google tag script in
+# index.html; netlify/__tests__/csp.test.js fails when that script changes.
+# Add a host here before the browser may use it (e.g. Sentry's ingest host in
+# connect-src when VITE_SENTRY_DSN is set).
 [[headers]]
   for = "/*"
   [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-gVQuPCq7AqEtAYdUIQtTrcuWykbnt8a4NV6CIVa4HKg=' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"

@@ -55,7 +55,7 @@ src/
   stores/           # authStore, projectStore
   tasks/            # 32 task definitions across 4 phase files
   utils/            # Supabase client, logger, retry
-netlify/functions/  # claude-proxy (AI API + quota), buttondown-subscribe (email capture)
+netlify/functions/  # claude-proxy (AI API + quota), buttondown-subscribe (email capture, POST /api/subscribe, rate-limited)
 docs/               # Marketing copy, social content
 public/             # Logo, favicon, OG images
 ```

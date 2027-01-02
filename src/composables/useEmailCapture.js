@@ -25,7 +25,7 @@ export function useEmailCapture(source) {
     error.value = null
 
     try {
-      const resp = await fetch('/.netlify/functions/buttondown-subscribe', {
+      const resp = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
