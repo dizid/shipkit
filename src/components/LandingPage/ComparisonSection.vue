@@ -3,7 +3,7 @@
     <div class="section__inner">
       <div class="section__header">
         <span class="badge badge-primary">Why LaunchPilot</span>
-        <h2 class="section__title">You've tried the alternatives.<br>Here's the difference.</h2>
+        <h2 class="section__title">Other good ways to launch,<br>and where we fit in.</h2>
       </div>
 
       <div class="comparison__grid">
@@ -37,7 +37,7 @@
               </div>
               <ul class="comparison__list">
                 <li v-for="point in item.other" :key="point">
-                  <span class="comparison__icon comparison__icon--loss">✗</span>
+                  <span class="comparison__icon comparison__icon--other" aria-hidden="true">•</span>
                   {{ point }}
                 </li>
               </ul>
@@ -54,46 +54,43 @@ const comparisons = [
   {
     vs: 'ShipFast / Boilerplates',
     ours: [
-      'Teaches you the distribution and marketing system',
-      'Works for any app, regardless of tech stack',
-      'Covers the full go-to-market funnel',
-      'AI generates your specific copy'
+      'Helps with the marketing side of your launch',
+      'Works with any tech stack',
+      'From landing page to your first month and beyond',
+      'AI drafts texts about your own product'
     ],
     other: [
-      'Solves the code setup, not the customer acquisition',
-      'Locked to one framework/language',
-      'You still figure out launch strategy yourself',
-      'Generic templates that don\'t fit your product'
+      'Great for getting your code set up faster',
+      'Usually made for one framework',
+      'Finding customers is still up to you'
     ]
   },
   {
     vs: 'Marketing Courses',
     ours: [
-      'Tasks, not lectures — execute while you learn',
-      'Done in hours, not weeks',
-      '$29 one-time, not $500+',
-      'Specific to SaaS / indie products'
+      'Tasks instead of lectures: you learn by doing',
+      'Most tasks fit in a few hours',
+      'Start free, then $29 once',
+      'Made for apps and indie products'
     ],
     other: [
-      'Information overload with no action sequence',
-      '20+ hours of video to sit through first',
-      'Expensive and front-loaded',
-      'Generic business advice not built for devs'
+      'Great if you like to learn the theory first',
+      'You turn the lessons into a plan yourself',
+      'Often made for every kind of business'
     ]
   },
   {
     vs: 'Figuring It Out Yourself',
     ours: [
-      'Battle-tested task sequence that works',
-      'AI does the copy heavy lifting',
-      'Know what to do and when',
-      'Avoid the most common launch mistakes'
+      'A ready-made order to follow',
+      'AI writes the first draft',
+      'You always know the next step',
+      'Templates to copy, so you never start from zero'
     ],
     other: [
-      'Trial and error costs you months',
-      'Hours writing copy that doesn\'t convert',
-      'Paralysis from too many options',
-      'Learn expensive lessons the hard way'
+      'Free, and you learn a lot',
+      'It takes more time to find what works',
+      'Easy to get lost in all the options'
     ]
   }
 ]
@@ -145,10 +142,8 @@ const comparisons = [
 
 .comparison__vs-label {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   color: var(--cyberpunk-text-tertiary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   display: block;
   margin-bottom: 0.25rem;
 }
@@ -179,23 +174,21 @@ const comparisons = [
 
 .comparison__col-badge {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   padding: 0.2rem 0.5rem;
 }
 
 .comparison__col-badge--ours {
-  background: rgba(0, 217, 255, 0.1);
+  background: #fde3cf;
   color: var(--cyberpunk-primary);
   border: 1px solid var(--cyberpunk-primary);
 }
 
 .comparison__col-badge--other {
-  background: rgba(107, 118, 132, 0.15);
-  color: var(--cyberpunk-text-tertiary);
-  border: 1px solid var(--cyberpunk-text-tertiary);
+  background: var(--cyberpunk-dark-secondary);
+  color: var(--cyberpunk-text-secondary);
+  border: 1px solid var(--cyberpunk-border-strong);
 }
 
 .comparison__list {
@@ -230,7 +223,7 @@ const comparisons = [
 }
 
 .comparison__icon--win { color: var(--cyberpunk-primary); }
-.comparison__icon--loss { color: var(--cyberpunk-accent); opacity: 0.7; }
+.comparison__icon--other { color: var(--cyberpunk-text-tertiary); }
 
 @media (max-width: 600px) {
   .comparison__cols {

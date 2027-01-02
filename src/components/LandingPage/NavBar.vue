@@ -16,7 +16,7 @@
       <!-- CTA -->
       <div class="navbar__cta">
         <router-link to="/auth?signup=1" class="btn-primary navbar__cta-btn" @click="track('navbar')">
-          Get Started Free
+          Start for free
         </router-link>
       </div>
 
@@ -34,7 +34,7 @@
       <a href="#pricing" class="navbar__mobile-link" @click="mobileNav('pricing')">Pricing</a>
       <a href="#faq" class="navbar__mobile-link" @click="mobileNav('faq')">FAQ</a>
       <router-link to="/auth?signup=1" class="btn-primary navbar__mobile-cta" @click="track('navbar-mobile')">
-        Get Started Free
+        Start for free
       </router-link>
     </div>
   </nav>
@@ -83,7 +83,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 }
 
 .navbar--scrolled {
-  background: rgba(10, 14, 39, 0.85);
+  background: rgba(255, 248, 238, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom-color: var(--cyberpunk-border);
@@ -174,13 +174,14 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   display: none;
   flex-direction: column;
   padding: 1rem 1.5rem 1.5rem;
-  background: rgba(10, 14, 39, 0.97);
+  background: #fff8ee;
   border-top: 1px solid var(--cyberpunk-border);
   gap: 0.5rem;
 }
 
 .navbar__mobile--open {
   display: flex;
+  box-shadow: 0 12px 24px rgba(58, 38, 29, 0.12);
 }
 
 .navbar__mobile-link {

@@ -3,22 +3,23 @@
     <div class="section__inner">
       <div class="section__header">
         <span class="badge badge-highlight">Pricing</span>
-        <h2 class="section__title">Simple pricing.<br>No surprises.</h2>
+        <h2 class="section__title">One free plan.<br>Two paid ones.</h2>
         <p class="section__subtitle">
-          Start free. Upgrade when you're ready to go all-in on your launch.
+          Start free and stay free as long as you like. Pay only when you want the next steps.
         </p>
       </div>
 
       <div class="pricing__grid">
         <!-- Free -->
         <div class="pricing__card pricing__card--free">
+          <SpotArt name="sprout" class="pricing__art" />
           <div class="pricing__card-tier">Free</div>
           <div class="pricing__price">
             <span class="pricing__amount">$0</span>
             <span class="pricing__period">forever</span>
           </div>
           <p class="pricing__desc">
-            Get started with Phase 1 and validate your idea before spending a cent.
+            Get your landing page, email list and launch posts ready before you spend a cent.
           </p>
           <ul class="pricing__features">
             <li v-for="f in freeFeatures" :key="f">
@@ -30,20 +31,21 @@
             class="pricing__cta btn-ghost"
             @click="trackCta('pricing-free')"
           >
-            Get Started Free
+            Start for free
           </router-link>
         </div>
 
-        <!-- Launcher — Most Popular -->
+        <!-- Launcher -->
         <div class="pricing__card pricing__card--launcher" :class="{ 'pricing__card--selected': selectedPlan === 'launcher' }">
-          <div class="pricing__popular-badge">MOST POPULAR</div>
+          <div class="pricing__note-badge">Pay once</div>
+          <SpotArt name="rocket" class="pricing__art" />
           <div class="pricing__card-tier">Launcher</div>
           <div class="pricing__price">
             <span class="pricing__amount">$29</span>
             <span class="pricing__period">one-time</span>
           </div>
           <p class="pricing__desc">
-            Everything you need to go from zero to your first paying customers.
+            For your launch week and the month after. One payment, no subscription.
           </p>
           <ul class="pricing__features">
             <li v-for="f in launcherFeatures" :key="f">
@@ -71,13 +73,14 @@
 
         <!-- Pro -->
         <div class="pricing__card pricing__card--pro" :class="{ 'pricing__card--selected': selectedPlan === 'pro' }">
+          <SpotArt name="tree" class="pricing__art" />
           <div class="pricing__card-tier">Pro</div>
           <div class="pricing__price">
             <span class="pricing__amount">$9</span>
             <span class="pricing__period">/month</span>
           </div>
           <p class="pricing__desc">
-            For when your launch is done: everything in Launcher, with the Phase 4 scaling tasks.
+            For after your launch: everything in Launcher, with the Phase 4 tasks to keep growing.
           </p>
           <ul class="pricing__features">
             <li v-for="f in proFeatures" :key="f">
@@ -106,9 +109,21 @@
 
       <p v-if="checkoutError" class="pricing__error" role="alert">{{ checkoutError }}</p>
 
-      <p class="pricing__footer-note">
-        All plans include a 30-day money-back guarantee. No questions asked.
-      </p>
+      <!-- How paying works: matches signupLinkFor, stripe-checkout.cjs and the refund promise in the FAQ -->
+      <div class="pay-steps">
+        <h3 class="pay-steps__title">How paying works</h3>
+        <ol class="pay-steps__list">
+          <li v-for="step in paySteps" :key="step.title">
+            <strong>{{ step.title }}</strong>
+            <span>{{ step.text }}</span>
+          </li>
+        </ol>
+        <p class="pay-steps__note">
+          Changed your mind, or want to stop Pro? Email
+          <a href="mailto:marc@dizid.com">marc@dizid.com</a>.
+          Every paid plan has a 30-day money-back guarantee, no questions asked.
+        </p>
+      </div>
     </div>
   </section>
 </template>
@@ -120,6 +135,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { usePlanCheckout } from '@/composables/usePlanCheckout'
 import { signupLinkFor } from '@/utils/plans'
+import SpotArt from '@/components/LandingPage/art/SpotArt.vue'
 
 const { trackCtaClick } = useAnalytics()
 const authStore = useAuthStore()
@@ -157,6 +173,12 @@ const proFeatures = [
   'Everything in Launcher',
   'Phase 4: Scaling (10 tasks)',
   'Lifetime updates'
+]
+
+const paySteps = [
+  { title: 'Pick a plan', text: 'Choose Launcher or Pro and make your account.' },
+  { title: 'Pay safely', text: 'You pay in US dollars on the secure checkout page of Stripe.' },
+  { title: 'Start right away', text: 'After paying you come straight back to LaunchPilot.' }
 ]
 </script>
 
@@ -218,17 +240,17 @@ const proFeatures = [
 
 /* Per-tier border */
 .pricing__card--free {
-  border: 2px solid var(--cyberpunk-primary);
+  border: 2px solid #f3b88e;
 }
 
 .pricing__card--launcher {
-  border: 2px solid var(--cyberpunk-highlight);
+  border: 2px solid var(--warm-sun);
   transform: translateY(-8px);
-  box-shadow: 0 0 40px rgba(255, 190, 11, 0.15);
+  box-shadow: var(--warm-shadow);
 }
 
 .pricing__card--pro {
-  border: 2px solid var(--cyberpunk-accent);
+  border: 2px solid #f0b3c9;
 }
 
 /* Plan picked before signup (/pricing?plan=...) */
@@ -243,26 +265,27 @@ const proFeatures = [
   color: var(--cyberpunk-accent-light);
 }
 
-.pricing__popular-badge {
+.pricing__note-badge {
   position: absolute;
   top: -14px;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--cyberpunk-highlight);
-  color: var(--cyberpunk-dark);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
+  background: var(--warm-sun);
+  color: var(--cyberpunk-text);
+  font-size: 0.8rem;
   font-weight: 700;
-  letter-spacing: 1px;
   padding: 0.25rem 0.75rem;
+}
+
+.pricing__art {
+  width: 80px;
+  height: 80px;
 }
 
 .pricing__card-tier {
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 1.05rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   color: var(--cyberpunk-text-secondary);
 }
 
@@ -335,13 +358,13 @@ const proFeatures = [
 }
 
 .pricing__cta.btn-highlight {
-  background: var(--cyberpunk-highlight);
-  color: var(--cyberpunk-dark);
+  background: var(--warm-sun);
+  color: var(--cyberpunk-text);
 }
 
 .pricing__cta.btn-highlight:hover {
-  background: var(--cyberpunk-highlight-light);
-  box-shadow: 0 0 20px rgba(255, 190, 11, 0.4);
+  background: #fcc944;
+  box-shadow: 0 6px 18px rgba(138, 75, 8, 0.25);
 }
 
 .pricing__cta.btn-accent {
@@ -351,7 +374,7 @@ const proFeatures = [
 
 .pricing__cta.btn-accent:hover {
   background: var(--cyberpunk-accent-light);
-  box-shadow: 0 0 20px rgba(201, 0, 79, 0.4);
+  box-shadow: 0 6px 18px rgba(176, 24, 90, 0.25);
 }
 
 .pricing__current-badge {
@@ -372,11 +395,71 @@ const proFeatures = [
   cursor: not-allowed;
 }
 
-.pricing__footer-note {
-  text-align: center;
+.pay-steps {
   margin-top: 2.5rem;
-  font-size: 0.85rem;
-  color: var(--cyberpunk-text-tertiary);
+  padding: 2rem 1.75rem;
+  background: var(--cyberpunk-surface);
+  border: 1px solid var(--cyberpunk-border);
+}
+
+.pay-steps__title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+
+.pay-steps__list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pay;
+}
+
+.pay-steps__list li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-left: 2.75rem;
+  font-size: 0.925rem;
+  line-height: 1.55;
+  color: var(--cyberpunk-text-secondary);
+  counter-increment: pay;
+}
+
+.pay-steps__list li::before {
+  content: counter(pay);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2rem;
+  height: 2rem;
+  line-height: 2rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--cyberpunk-text);
+  background: var(--warm-sun);
+  border-radius: 999px !important;
+}
+
+.pay-steps__list strong {
+  color: var(--cyberpunk-text);
+}
+
+.pay-steps__note {
+  margin: 1.5rem 0 0;
+  font-size: 0.925rem;
+  line-height: 1.6;
+  color: var(--cyberpunk-text-secondary);
+}
+
+.pay-steps__note a {
+  color: var(--cyberpunk-primary);
+  text-decoration: underline;
 }
 
 @media (max-width: 900px) {
@@ -388,7 +471,20 @@ const proFeatures = [
 
   .pricing__card--launcher {
     transform: none;
-    order: -1;
+  }
+
+  .pricing__grid {
+    gap: 2rem;
+  }
+
+  .pay-steps {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .pay-steps__list {
+    grid-template-columns: 1fr;
   }
 }
 </style>

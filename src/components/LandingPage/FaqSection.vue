@@ -3,7 +3,7 @@
     <div class="section__inner">
       <div class="section__header">
         <span class="badge badge-primary">FAQ</span>
-        <h2 class="section__title">Questions devs actually ask.</h2>
+        <h2 class="section__title">Good questions, honest answers.</h2>
       </div>
 
       <div class="faq__list">
@@ -38,11 +38,11 @@ function toggle(i) {
 const faqs = [
   {
     q: 'Do I need to be a marketer to use LaunchPilot?',
-    a: 'No. LaunchPilot is built by a developer, for developers. Every task is explained in plain English with specific actions, not marketing jargon. The AI handles the copy — you just answer a few questions about your product and it generates everything from your positioning to your launch posts.'
+    a: 'Not at all. LaunchPilot is built by a developer, for developers. Every task is explained in plain English, with clear steps. You answer a few questions about your product and the AI writes a first draft, which you can change as much as you like.'
   },
   {
     q: 'What if my app is already launched?',
-    a: 'That\'s fine. You can skip Phase 1 tasks you\'ve already done and jump straight into Phases 2–4. LaunchPilot isn\'t locked to a specific launch timeline — it\'s a system you can use at any stage of your product lifecycle.'
+    a: 'That\'s fine. Skip the Phase 1 tasks you\'ve already done and go on with the later phases (those are in the paid plans). There is no fixed timeline, so you can join at any stage.'
   },
   {
     q: 'Is the $29 really a one-time payment?',
@@ -50,23 +50,23 @@ const faqs = [
   },
   {
     q: 'What tech stack does LaunchPilot work with?',
-    a: 'All of them. LaunchPilot is about distribution, positioning, and customer acquisition — not code. Whether you built your app in Rails, Next.js, Flutter, or pure PHP, the marketing playbook is the same.'
+    a: 'All of them. LaunchPilot is about finding users, not about code. It makes no difference if you built your app in Rails, Next.js, Flutter or plain PHP.'
   },
   {
     q: 'How is this different from just reading blog posts?',
-    a: 'Three things: sequence, specificity, and AI execution. Blog posts give you information in random order and you still have to turn it into action. LaunchPilot gives you tasks in the right sequence, specific to your product, with AI generating the actual copy so you don\'t start from a blank page.'
+    a: 'Blog posts are great for ideas, but you still have to turn them into a plan. LaunchPilot gives you the tasks in order, and the AI drafts the texts for your own product, so you don\'t start from a blank page.'
   },
   {
     q: 'How long does it take to go through the checklist?',
-    a: 'Phase 1 typically takes a weekend. Phases 2–4 are ongoing — you run them in parallel with building. Most founders complete their first launch cycle in 4–6 weeks while continuing to build their product.'
+    a: 'Go at your own pace. Most tasks take a few hours, and each one shows a time estimate. Phase 1 adds up to roughly 15 to 23 hours. The later phases you can do alongside building.'
   },
   {
     q: 'Can I get a refund if it\'s not for me?',
-    a: 'Yes. 30-day money-back guarantee, no questions asked. If LaunchPilot doesn\'t help you make progress toward paying customers, email us and we\'ll refund you immediately.'
+    a: 'Yes. Every paid plan has a 30-day money-back guarantee, no questions asked. Email marc@dizid.com and you get your money back.'
   },
   {
     q: 'What happens after I sign up?',
-    a: 'You\'ll create a project for your app, answer a few questions about what you\'re building, and land on your personalized Phase 1 checklist. The first task takes about 15 minutes. LaunchPilot works best when you do one task per day.'
+    a: 'You create a project for your app, answer a few questions about it, and land on your Phase 1 checklist. Pick a task, do a few steps, and come back whenever you have time.'
   }
 ]
 </script>

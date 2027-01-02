@@ -1,16 +1,16 @@
 <template>
-  <div class="pricing-page">
+  <div class="pricing-page warm">
     <!-- Page hero -->
     <section class="pricing-page__hero">
       <SelectedPlanBanner />
       <div class="pricing-page__hero-inner">
         <h1 class="pricing-page__title">
           Simple pricing.<br>
-          <span class="pricing-page__title-accent">Honest value.</span>
+          <span class="pricing-page__title-accent">Start for free.</span>
         </h1>
         <p class="pricing-page__sub">
-          Start free. Upgrade when you're ready to go all-in on your launch.
-          30-day money-back guarantee on all paid plans.
+          Start free and take your time. Want to go further? Pay $29 once or $9 a month,
+          with 30 days to change your mind.
         </p>
       </div>
     </section>
@@ -21,10 +21,10 @@
     <!-- FAQ teaser -->
     <section class="pricing-page__faq-teaser">
       <div class="pricing-page__faq-inner">
-        <h2 class="pricing-page__faq-title">Still have questions?</h2>
+        <h2 class="pricing-page__faq-title">Any questions? Just ask.</h2>
         <p class="pricing-page__faq-desc">
-          Check the <router-link to="/#faq" class="pricing-page__faq-link">FAQ on the home page</router-link>
-          or email us at
+          Read the <router-link to="/#faq" class="pricing-page__faq-link">FAQ on the home page</router-link>
+          or send an email to
           <a href="mailto:marc@dizid.com" class="pricing-page__faq-link">marc@dizid.com</a>.
         </p>
       </div>
@@ -33,12 +33,17 @@
 </template>
 
 <script setup>
+import { useHead } from '@unhead/vue'
+import '@/components/LandingPage/warm.css'
 import PricingSection from '@/components/LandingPage/PricingSection.vue'
 import SelectedPlanBanner from '@/components/Pricing/SelectedPlanBanner.vue'
 import { useSubscriptionStore } from '@/stores/subscriptionStore'
 import { useAnalytics } from '@/composables/useAnalytics'
 import { useSeo } from '@/composables/useSeo'
 import { onMounted } from 'vue'
+
+// Phone browser bar in the page colour
+useHead({ meta: [{ name: 'theme-color', content: '#fff8ee' }] })
 
 useSeo({
   title: 'Pricing',
@@ -65,7 +70,6 @@ onMounted(() => {
 .pricing-page__hero {
   padding: 7rem 1.5rem 2rem;
   text-align: center;
-  border-bottom: 1px solid var(--cyberpunk-border);
 }
 
 .pricing-page__hero-inner {
@@ -76,7 +80,7 @@ onMounted(() => {
 .pricing-page__title {
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 6vw, 3.5rem);
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1.1;
   margin-bottom: 1.25rem;
   color: var(--cyberpunk-text);
@@ -84,7 +88,7 @@ onMounted(() => {
 }
 
 .pricing-page__title-accent {
-  color: var(--cyberpunk-highlight);
+  color: var(--cyberpunk-primary);
 }
 
 .pricing-page__sub {
@@ -121,7 +125,7 @@ onMounted(() => {
 
 .pricing-page__faq-link {
   color: var(--cyberpunk-primary);
-  text-decoration: none;
+  text-decoration: underline;
   transition: color 0.2s;
 }
 

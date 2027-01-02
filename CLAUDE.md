@@ -47,7 +47,7 @@ All 33 tasks defined in `src/tasks/`:
 - Developer-native language — no marketing jargon
 
 ## Design System
-- Cyberpunk neon aesthetic (dark mode only)
+- Cyberpunk neon aesthetic (dark mode only), except `/` and `/pricing`: warm light theme (T-1268), `.warm` in `src/components/LandingPage/warm.css` overrides the colour variables
 - Colors: Cyan (#00d9ff), Magenta (#c9004f), Yellow (#ffbe0b)
 - Fonts: Unbounded (display), Space Grotesk (body), JetBrains Mono (code)
 - Border-radius: 0 everywhere (sharp edges)
