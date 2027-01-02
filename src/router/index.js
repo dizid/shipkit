@@ -3,12 +3,14 @@
  *
  * Routes:
  * - /                   → LandingPage (public)
+ * - /launch-post-generator → Free launch post generator (public)
  * - /auth               → AuthForm (public)
  * - /reset-password     → ResetPassword (public)
  * - /onboarding         → Onboarding wizard (auth required, no project yet)
  * - /dashboard          → DashboardContainer (auth required, project required)
  * - /dashboard/task/:taskId → Task detail view (auth required, project required)
  * - /dashboard/first-week → First-week tracker, Pro (auth + project required)
+ * - /dashboard/page-check → What is missing on your landing page (auth + project required)
  * - /dashboard/settings → Project settings (auth required, project required)
  * - /:pathMatch(.*)     → redirect to /
  *
@@ -33,12 +35,14 @@ import { rememberPlanFromQuery, takePostAuthRoute, toPaidPlan } from '@/utils/pl
 const LandingPage = () => import('@/components/LandingPage.vue')
 const PricingPage = () => import('@/components/Pricing/PricingPage.vue')
 const ReadinessScore = () => import('@/components/ReadinessScore/ReadinessScore.vue')
+const LaunchPostGenerator = () => import('@/components/LaunchPosts/LaunchPostGenerator.vue')
 const AuthForm = () => import('@/components/Auth/AuthForm.vue')
 const ResetPassword = () => import('@/components/Auth/ResetPassword.vue')
 const OnboardingWizard = () => import('@/components/Onboarding/OnboardingWizard.vue')
 const DashboardContainer = () => import('@/components/Dashboard/DashboardContainer.vue')
 const TaskDetailView = () => import('@/components/Dashboard/TaskDetailView.vue')
 const FirstWeekTracker = () => import('@/components/FirstWeek/FirstWeekTracker.vue')
+const PageCheck = () => import('@/components/PageCheck/PageCheck.vue')
 const ProjectSettings = () => import('@/components/Settings/ProjectSettings.vue')
 
 // ─── Route definitions ───────────────────────────────────────────────────────
@@ -61,6 +65,12 @@ const routes = [
     path: '/score',
     name: 'ReadinessScore',
     component: ReadinessScore,
+    meta: { requiresAuth: false }
+  },
+  {
+    path: '/launch-post-generator',
+    name: 'LaunchPostGenerator',
+    component: LaunchPostGenerator,
     meta: { requiresAuth: false }
   },
   {
@@ -102,6 +112,12 @@ const routes = [
     path: '/dashboard/first-week',
     name: 'FirstWeek',
     component: FirstWeekTracker,
+    meta: { requiresAuth: true, requiresProject: true }
+  },
+  {
+    path: '/dashboard/page-check',
+    name: 'PageCheck',
+    component: PageCheck,
     meta: { requiresAuth: true, requiresProject: true }
   },
   {
