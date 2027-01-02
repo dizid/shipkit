@@ -175,7 +175,7 @@ async function fetchPublicPage(input, { request = requestOnce, timeoutMs = TIMEO
     if (err instanceof PageFetchError) throw err
     if (signal.aborted) throw new PageFetchError('Your page took too long to answer. Try again in a moment.')
     // Never pass network details on to the user
-    throw new PageFetchError('We could not reach that page. Check the address and that the site is online.')
+    throw new PageFetchError('We could not reach that page. Check the address and make sure the site is online.')
   }
 }
 

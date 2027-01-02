@@ -140,7 +140,7 @@ function checkPage(html) {
       // Forms added by a script are invisible to us, so never claim more than we saw
       missing: page.scripts > 0
         ? 'We found no email signup form in the HTML your server sends. If a script adds your form, we cannot see it, so check that one by eye.'
-        : 'We found no email signup form on this page, so interested visitors cannot leave their address.'
+        : 'We found no email signup form on this page, so interested visitors cannot leave their email address.'
     },
     {
       id: 'phone-view',

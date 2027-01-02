@@ -67,7 +67,7 @@ exports.handler = async (event) => {
     const checkId = await db.insertPageCheck(userId)
     if (await db.countPageChecks(userId, startOfDay) > DAILY_LIMIT) {
       await db.removeAiUsage(checkId)
-      return reply(event, 429, { error: `You used all ${DAILY_LIMIT} page checks for today. Try again tomorrow.` })
+      return reply(event, 429, { error: `You've used all ${DAILY_LIMIT} page checks for today. Try again tomorrow.` })
     }
 
     const page = await fetchPublicPage(input)
