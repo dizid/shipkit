@@ -44,6 +44,18 @@
         </div>
       </div>
 
+      <!-- Page check (T-1304) -->
+      <router-link
+        to="/dashboard/page-check"
+        class="block p-4 mb-8"
+        style="background: var(--cyberpunk-surface); border: 1px solid var(--cyberpunk-border-strong);"
+      >
+        <span class="block font-semibold text-sm" style="color: var(--cyberpunk-text);">Is your landing page ready? →</span>
+        <span class="block text-xs mt-1" style="color: var(--cyberpunk-text-secondary);">
+          Paste the address and see what is still missing before launch day.
+        </span>
+      </router-link>
+
       <!-- Phase Overview Grid -->
       <div class="grid grid-cols-2 gap-3 mb-8 md:grid-cols-4">
         <button

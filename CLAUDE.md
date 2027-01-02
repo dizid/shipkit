@@ -69,6 +69,7 @@ All 33 tasks defined in `src/tasks/`:
 - `/onboarding` - Project setup wizard (auth required)
 - `/dashboard` - Task dashboard (auth + project required)
 - `/dashboard/task/:taskId` - Task detail workbench (auth + project required)
+- `/dashboard/page-check` - What is missing on your landing page (T-1304): `netlify/functions/page-check.cjs` fetches the page (public addresses only, `utils/safeFetch.cjs`), free sees 2 findings, Launcher/Pro all; 20 checks a day per user, counted in `ai_usage` under app `launchpilot-pagecheck`
 - `/dashboard/settings` - Project settings (auth + project required)
 
 ## Monetization Status
