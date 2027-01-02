@@ -9,6 +9,7 @@
  * - /onboarding         → Onboarding wizard (auth required, no project yet)
  * - /dashboard          → DashboardContainer (auth required, project required)
  * - /dashboard/task/:taskId → Task detail view (auth required, project required)
+ * - /dashboard/page-check → What is missing on your landing page (auth + project required)
  * - /dashboard/settings → Project settings (auth required, project required)
  * - /:pathMatch(.*)     → redirect to /
  *
@@ -39,6 +40,7 @@ const ResetPassword = () => import('@/components/Auth/ResetPassword.vue')
 const OnboardingWizard = () => import('@/components/Onboarding/OnboardingWizard.vue')
 const DashboardContainer = () => import('@/components/Dashboard/DashboardContainer.vue')
 const TaskDetailView = () => import('@/components/Dashboard/TaskDetailView.vue')
+const PageCheck = () => import('@/components/PageCheck/PageCheck.vue')
 const ProjectSettings = () => import('@/components/Settings/ProjectSettings.vue')
 
 // ─── Route definitions ───────────────────────────────────────────────────────
@@ -103,6 +105,12 @@ const routes = [
     component: TaskDetailView,
     meta: { requiresAuth: true, requiresProject: true },
     props: true
+  },
+  {
+    path: '/dashboard/page-check',
+    name: 'PageCheck',
+    component: PageCheck,
+    meta: { requiresAuth: true, requiresProject: true }
   },
   {
     path: '/dashboard/settings',
